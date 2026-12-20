@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#6b1e2e"/>
+  <!-- orbite : la piste et le globe du desk -->
+  <path d="M 118 392 A 190 190 0 1 1 404 370" fill="none" stroke="#e8c9cf" stroke-width="9" stroke-linecap="round" opacity=".55"/>
+  <circle cx="404" cy="370" r="15" fill="#f3dfe3"/>
+  <!-- monogramme TP : la barre du T devient la boucle du P, sur un fût commun -->
+  <path d="M 150 164 H 300 A 66 66 0 0 1 300 296 H 236 M 236 164 V 360" fill="none" stroke="#ffffff" stroke-width="34" stroke-linecap="butt" stroke-linejoin="miter"/>
+</svg>

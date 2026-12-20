@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%236b1e2e%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%227%22 fill=%22none%22 stroke=%22white%22 stroke-width=%222%22/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
 <style>
 :root{color-scheme:light dark;--acc:light-dark(#6b1e2e,#d99aa6);--acc2:light-dark(#8a2b3d,#e8b3bd);--acc-pale:light-dark(#f6eef0,#2a1a1e);--ink:light-dark(#1c1a1d,#ece8e6);--ink2:light-dark(#57514f,#b9b1ad);--ink3:light-dark(#8a827d,#8d8580);--bg:light-dark(#faf9f7,#121011);--surf:light-dark(#fff,#1a1718);--trait:light-dark(#e8e4df,#2c2729);--pierre:light-dark(#f1eeea,#221e1f);--bleu:var(--acc);--marine:var(--acc);--marine2:var(--acc2);--rayon:4px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -42,7 +42,7 @@ label{display:grid;gap:4px;font-size:14px;color:var(--ink2)}
 <style>
 .app{display:grid;grid-template-columns:244px minmax(0,1fr);min-height:100%}
 .lat{background:var(--surf);border-right:1px solid var(--trait);color:var(--ink2);padding:26px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:18px}
-.marque{display:grid;gap:2px;padding:0 10px 14px;border-bottom:1px solid var(--trait);color:var(--ink)}
+.marque{display:flex;align-items:center;gap:12px;padding:0 10px 14px;border-bottom:1px solid var(--trait);color:var(--ink)}.marque div{display:grid;gap:2px}.marque span{display:block}.logo{flex:none;display:block}
 .marque b{font-size:21px;font-weight:500;letter-spacing:.04em}
 .marque span{font-size:13px;color:var(--ink3)}
 .marque i{display:none}
@@ -76,7 +76,7 @@ main{padding:28px clamp(16px,3.5vw,44px) 90px;max-width:1240px;width:100%}
 @media(max-width:860px){.auth{grid-template-columns:1fr}.auth-visuel{border-right:0;border-bottom:1px solid var(--trait)}}
 </style>
 <section class="auth" id="ecran-auth" hidden>
-  <div class="auth-visuel" id="auth-visuel"><b>LE DESK</b><h1>Ta recherche de stage en M&amp;A, au même endroit</h1><p class="discret">Veille des opérations, messages d'approche, réseau, candidatures et accompagnement.</p></div>
+  <div class="auth-visuel" id="auth-visuel"><img class="logo" src="logo.svg" alt="Logo TP" width="64" height="64" style="margin-bottom:12px"><b>LE DESK · THOMAS PEYRET</b><h1>Ta recherche de stage en M&amp;A, au même endroit</h1><p class="discret">Veille des opérations, messages d'approche, réseau, candidatures et accompagnement.</p></div>
   <div class="auth-form"><form class="auth-carte" id="form-auth">
     <h2 style="margin:0">Connexion</h2>
     <label>Adresse e-mail<input id="au-email" type="email" autocomplete="username" required></label>
@@ -90,7 +90,7 @@ main{padding:28px clamp(16px,3.5vw,44px) 90px;max-width:1240px;width:100%}
 </section>
 <div class="app" id="app" hidden>
 <aside class="lat">
-  <div class="marque"><b>LE DESK</b><span>Recherche de stage · M&amp;A</span></div>
+  <div class="marque"><img class="logo" src="logo.svg" alt="" width="44" height="44"><div><b>LE DESK</b><span>Thomas Peyret · M&amp;A</span></div></div>
   <nav id="nav" aria-label="Navigation"></nav>
   <div class="pied" id="pied"><span>Veille automatique chaque lundi matin</span><button class="lien-btn" id="installer" data-installer type="button" style="justify-self:start;padding:0" hidden>Installer l'application</button><span id="qui"></span><button class="lien-btn" id="deconnexion" type="button" style="justify-self:start;padding:0">Se déconnecter</button></div>
 </aside>
