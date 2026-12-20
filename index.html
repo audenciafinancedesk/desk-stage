@@ -227,10 +227,11 @@ details.ajout[open] summary{margin-bottom:14px}
       <div class="large"><button class="btn btn-p" type="submit">Enregistrer</button></div>
     </form>
   </details>
-  <div class="carte import"><div><h2 style="margin:0">Importer un fichier de contacts</h2><p class="discret" style="margin:4px 0 0">Excel ou CSV, une ligne par contact. Les colonnes nom, société, poste, e-mail et LinkedIn sont reconnues toutes seules. Les numéros de téléphone ne sont pas importés, et les doublons sont ignorés. Pour ajouter tes relations LinkedIn, importe le fichier Connections.csv de ton export LinkedIn.</p></div>
+  <div class="carte import"><div><h2 style="margin:0">Importer ou exporter tes contacts</h2><p class="discret" style="margin:4px 0 0">Excel ou CSV, une ligne par contact. Les colonnes nom, société, poste, e-mail et LinkedIn sont reconnues toutes seules. Les numéros de téléphone ne sont pas importés, et les doublons sont ignorés. Pour ajouter tes relations LinkedIn, importe le fichier Connections.csv de ton export LinkedIn.</p></div>
     <div class="import-actions"><label>Source<select id="imp-source"><option>Formateur M&amp;A</option><option>Florian</option><option>Alumni Audencia</option><option>Audencia Finance</option><option>Autre</option></select></label>
     <label class="btn btn-p" for="imp-fichier" style="align-self:end">Choisir le fichier</label><input id="imp-fichier" type="file" accept=".xlsx,.xls,.csv" hidden></div>
-    <p class="discret" id="imp-msg" role="status" style="margin:0" hidden></p></div>
+    <p class="discret" id="imp-msg" role="status" style="margin:0" hidden></p>
+    <div class="import-actions" style="border-top:1px solid var(--trait);padding-top:14px"><label>Exporter<select id="exp-source"><option value="">Tous les contacts</option><option>Relations LinkedIn</option><option>Prospection LinkedIn</option><option>Formateur M&amp;A</option><option>Florian</option><option>Veille</option><option>Alumni Audencia</option><option>Audencia Finance</option><option>Autre</option></select></label><button class="btn" id="exp-csv" type="button" style="align-self:end">Télécharger en CSV</button></div></div>
   <div class="carte" style="padding:6px 10px"><table class="tab stack" id="tab-contacts"><thead><tr><th>Contact</th><th>Source</th><th>Dernier échange</th><th>Prochaine action</th><th></th></tr></thead><tbody></tbody></table></div>
 </section>
 
@@ -464,6 +465,17 @@ $('form-seance').addEventListener('submit',async e=>{e.preventDefault();try{
   const lignes=contacts.split('\n').map(x=>x.trim()).filter(Boolean).map(l=>{const [nom,...r]=l.split(',');return nul({id:nid('ct'),nom:nom.trim(),structure:r.join(',').trim(),source:'Florian',action:'Prendre contact',date_action:auj(),notes:'Transmis par Florian le '+val('se-date')})});
   if(lignes.length)await ecrire(sb.from('contacts').insert(lignes),'contacts');
   e.target.reset()}catch(er){erreur(er)}});
+/* export CSV des contacts (s'ouvre dans Excel, accents compris) */
+$('exp-csv').addEventListener('click',()=>{
+  const src=$('exp-source').value,l=V.contacts.filter(c=>!src||c.source===src);
+  const cols=[['Nom','nom'],['Société','structure'],['Poste','poste'],['Source','source'],['E-mail','email'],['LinkedIn','linkedin'],['Dernier échange','dernier'],['Prochaine action','action'],['Pour le','date_action'],['Anniversaire','anniversaire'],['Notes','notes']];
+  const cel=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return /[";\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const csv='\ufeff'+[cols.map(c=>c[0]).join(';'),...l.map(c=>cols.map(k=>cel(c[k[1]])).join(';'))].join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download='contacts-desk'+(src?'-'+src.toLowerCase().normalize('NFD').replace(/[^a-z]+/g,'-'):'')+'-'+auj()+'.csv';
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  const m=$('imp-msg');m.hidden=false;m.textContent=l.length+' contact'+(l.length>1?'s':'')+' exporté'+(l.length>1?'s':'')+'.';
+});
 /* import Excel / CSV de contacts */
 const norm=t=>String(t??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]/g,'');
 const COLS={prenom:['prenom','firstname'],nomfam:['nomdefamille','lastname','surname'],date:['connectedon','dateconnexion'],nom:['nom','name','nomcomplet','fullname','contact'],structure:['societe','entreprise','structure','banque','cabinet','company','employeur','firme','fonds'],poste:['poste','fonction','titre','title','role','jobtitle','position'],email:['email','mail','courriel','adressemail','emailpro','emailaddress'],linkedin:['linkedin','profillinkedin','urllinkedin','url','profileurl'],notes:['notes','note','commentaire','commentaires','remarque']};
