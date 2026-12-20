@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Desk Stage</title>
+<meta name="description" content="Espace personnel de recherche de stage en M&A : veille hebdomadaire des opérations, fiches de dirigeants et d'investisseurs avec messages d'approche à relire, suivi des contacts, des candidatures et des séances d'accompagnement. Interface de type tableau de bord avec panneau latéral bleu marine, proche d'un CRM de prospection.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%236b1e2e%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%227%22 fill=%22none%22 stroke=%22white%22 stroke-width=%222%22/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;--acc:light-dark(#6b1e2e,#d99aa6);--acc2:light-dark(#8a2b3d,#e8b3bd);--acc-pale:light-dark(#f6eef0,#2a1a1e);--ink:light-dark(#1c1a1d,#ece8e6);--ink2:light-dark(#57514f,#b9b1ad);--ink3:light-dark(#8a827d,#8d8580);--bg:light-dark(#faf9f7,#121011);--surf:light-dark(#fff,#1a1718);--trait:light-dark(#e8e4df,#2c2729);--pierre:light-dark(#f1eeea,#221e1f);--bleu:var(--acc);--marine:var(--acc);--marine2:var(--acc2);--rayon:4px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Jost","Futura","Century Gothic",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+h1,h2,h3{margin:0;line-height:1.15}h1{font-size:clamp(30px,3.8vw,44px);font-weight:400;letter-spacing:-.01em}h2{font-size:17px;font-weight:500;margin-bottom:12px;letter-spacing:.01em}h3{font-size:15px;font-weight:600;margin:16px 0 6px}
+p{margin:0 0 10px;max-width:72ch}a{color:var(--bleu)}
+.discret{color:var(--ink3);font-size:14px}
+:focus-visible{outline:2px solid var(--bleu);outline-offset:2px;border-radius:6px}
+[hidden]{display:none!important}
+.btn{font:inherit;font-weight:500;color:var(--ink);background:var(--surf);border:1px solid var(--trait);border-radius:2px;padding:9px 16px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{border-color:var(--bleu)}
+.btn-p{background:var(--acc);border-color:var(--acc);color:#fff}.btn-p:hover{background:var(--acc2)}
+.btn-s{min-height:36px;padding:5px 12px;font-size:14px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--surf);border:1px solid var(--trait);border-radius:2px;padding:9px 12px;width:100%}
+textarea{resize:vertical;line-height:1.5}
+label{display:grid;gap:4px;font-size:14px;color:var(--ink2)}
+</style>
+</head>
+<body>
+
+<style>
+.app{display:grid;grid-template-columns:244px minmax(0,1fr);min-height:100%}
+.lat{background:var(--surf);border-right:1px solid var(--trait);color:var(--ink2);padding:26px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:18px}
+.marque{display:grid;gap:2px;padding:0 10px 14px;border-bottom:1px solid var(--trait);color:var(--ink)}
+.marque b{font-size:21px;font-weight:500;letter-spacing:.04em}
+.marque span{font-size:13px;color:var(--ink3)}
+.marque i{display:none}
+#nav{display:flex;flex-direction:column;gap:2px}
+.nl{display:flex;align-items:center;gap:12px;color:var(--ink2);text-decoration:none;padding:10px 12px;border-radius:2px;position:relative;font-size:15.5px}
+.nl:hover{background:var(--pierre);color:var(--ink)}
+.nl[aria-current=page]{background:var(--acc-pale);color:var(--acc);font-weight:500}
+.nl[aria-current=page]::before{content:"";position:absolute;left:-16px;top:6px;bottom:6px;width:2px;background:var(--acc)}
+.nl svg{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7}
+.nb{margin-left:auto;background:var(--acc);color:#fff;font-size:12px;font-weight:600;min-width:21px;height:21px;border-radius:11px;display:grid;place-items:center;padding:0 6px}
+.pied{margin-top:auto;font-size:13px;color:var(--ink3);padding:12px 10px 0;border-top:1px solid var(--trait);display:grid;gap:8px}
+main{padding:28px clamp(16px,3.5vw,44px) 90px;max-width:1240px;width:100%}
+.tete{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:22px}
+.tete p{margin:6px 0 0;color:var(--ink2)}
+.carte{background:var(--surf);border:1px solid var(--trait);padding:22px}
+@media(max-width:860px){.app{grid-template-columns:1fr}.lat{position:fixed;inset:auto 10px calc(8px + env(safe-area-inset-bottom)) 10px;height:auto;padding:6px;border:1px solid var(--trait);border-radius:6px;z-index:20;box-shadow:0 8px 24px rgba(30,20,20,.12)}.marque,.pied{display:none}#nav{flex-direction:row}.nl{flex:1;flex-direction:column;gap:2px;padding:6px 0;font-size:10.5px;border-radius:16px;text-align:center}.nl[aria-current=page]::before{display:none}.nl .nb{position:absolute;top:0;left:56%;min-width:17px;height:17px;font-size:10.5px;padding:0 4px}main{padding-top:20px}}
+</style>
+<style>
+.auth{min-height:100%;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.auth-visuel{position:relative;overflow:hidden;background:var(--surf);border-right:1px solid var(--trait);padding:clamp(28px,5vw,64px);display:grid;align-content:start;gap:10px;min-height:340px}
+.auth-visuel>*{position:relative;z-index:1}.auth-visuel>.globe-desk{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.auth-visuel b{font-size:15px;letter-spacing:.12em;color:var(--acc);font-weight:500}
+.auth-form{display:grid;place-items:center;padding:28px 18px}
+.auth-carte{width:min(400px,100%);display:grid;gap:14px}
+.msg{color:var(--acc);font-size:14px;margin:0}
+@media(max-width:860px){.auth{grid-template-columns:1fr}.auth-visuel{border-right:0;border-bottom:1px solid var(--trait)}}
+</style>
+<section class="auth" id="ecran-auth" hidden>
+  <div class="auth-visuel" id="auth-visuel"><b>LE DESK</b><h1>Ta recherche de stage en M&amp;A, au même endroit</h1><p class="discret">Veille des opérations, messages d'approche, réseau, candidatures et accompagnement.</p></div>
+  <div class="auth-form"><form class="auth-carte" id="form-auth">
+    <h2 style="margin:0">Connexion</h2>
+    <label>Adresse e-mail<input id="au-email" type="email" autocomplete="username" required></label>
+    <label>Mot de passe<input id="au-mdp" type="password" autocomplete="current-password" required minlength="8"></label>
+    <p class="msg" id="au-msg" role="alert" hidden></p>
+    <button class="btn btn-p" type="submit">Se connecter</button>
+    <button class="btn" type="button" id="au-creer">Créer mon compte (première connexion)</button>
+    <p class="discret" style="margin:0">Le premier compte créé devient le propriétaire du desk. Les comptes créés ensuite ne voient aucune donnée.</p>
+  </form></div>
+</section>
+<div class="app" id="app" hidden>
+<aside class="lat">
+  <div class="marque"><b>LE DESK</b><span>Recherche de stage · M&amp;A</span></div>
+  <nav id="nav" aria-label="Navigation"></nav>
+  <div class="pied" id="pied"><span>Veille automatique chaque lundi matin</span><span id="qui"></span><button class="lien-btn" id="deconnexion" type="button" style="justify-self:start;padding:0">Se déconnecter</button></div>
+</aside>
+<main id="main">
+
+<!-- AUJOURD'HUI -->
+<style>
+.hero{position:relative;overflow:hidden;background:var(--surf);border:1px solid var(--trait);padding:clamp(22px,3.5vw,40px);margin-bottom:18px;min-height:340px;display:grid;align-content:space-between;gap:26px}
+.hero>*{position:relative;z-index:1}
+.hero>.globe-desk{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.hero-txt{max-width:560px}
+.hero-date{margin:0 0 10px;font-size:14px;color:var(--acc);letter-spacing:.04em}
+.hero-sous{color:var(--ink2);margin:12px 0 0;max-width:46ch}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;max-width:760px}
+.hero .kpi{background:color-mix(in srgb,var(--surf) 82%,transparent)}
+.duo .ligne{grid-template-columns:34px minmax(0,1fr) auto}.duo .ligne .op{display:none}.duo .ligne .jr{display:none}
+.kpi{background:var(--surf);border:1px solid var(--trait);border-top:2px solid var(--ink);padding:16px 18px}
+.kpi b{display:block;font-size:38px;font-weight:300;line-height:1.1}
+.kpi span{font-size:14px;color:var(--ink2)}
+.kpi.fort{border-top-color:var(--acc)}.kpi.fort b{color:var(--acc)}
+.duo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+@media(max-width:980px){.duo{grid-template-columns:1fr}}
+.semaine{display:grid;gap:8px}
+.jour{display:grid;grid-template-columns:104px minmax(0,1fr) 28px;align-items:center;gap:10px;font-size:14px}
+.piste{height:8px;background:var(--pierre);overflow:hidden}
+.piste i{display:block;height:100%;background:var(--marine2)}
+.piste i.ok{background:var(--ink3)}
+.entonnoir{display:grid;gap:8px}
+.et{display:grid;grid-template-columns:130px minmax(0,1fr) 34px;align-items:center;gap:10px;font-size:14px}
+</style>
+<section id="v-aujourdhui" hidden>
+  <div class="hero" id="hero"><div class="hero-txt"><p class="hero-date" id="sous-salut"></p><h1 id="salut">Ta recherche de stage, cette semaine</h1><p class="hero-sous" id="hero-sous"></p></div><div class="kpis" id="kpis"></div></div>
+  <div class="duo">
+    <div class="carte"><h2>À envoyer aujourd'hui</h2><div id="a-envoyer"></div><h2 style="margin-top:22px">Relances à faire</h2><div id="relances"></div></div>
+    <div style="display:grid;gap:16px;align-content:start">
+      <div class="carte"><h2>Planning d'envoi</h2><div class="semaine" id="planning"></div><p class="discret" style="margin-top:10px">Gris : déjà envoyés. Bordeaux : encore à envoyer.</p></div>
+      <div class="carte"><h2>De la cible à la recommandation</h2><div class="entonnoir" id="entonnoir"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CIBLES -->
+<style>
+.filtres{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;align-items:center}
+.puce{font:inherit;font-size:14px;border:1px solid var(--trait);background:var(--surf);color:var(--ink2);border-radius:2px;padding:7px 14px;min-height:38px;cursor:pointer}
+.puce[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--surf)}
+#recherche{max-width:260px;margin-left:auto}
+.liste{display:grid;gap:8px}
+.ligne{display:grid;grid-template-columns:34px minmax(0,1.4fr) minmax(0,1.6fr) 118px 112px;gap:12px;align-items:center;background:var(--surf);border:1px solid var(--trait);border-radius:2px;padding:12px 14px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.ligne:hover{border-color:var(--bleu)}
+.ligne small{display:block;color:var(--ink3);font-size:13px}
+.prio{width:30px;height:30px;display:grid;place-items:center;font-weight:500;font-size:14px;border:1px solid var(--trait)}
+.prio-A{background:var(--acc);border-color:var(--acc);color:#fff}.prio-B{color:var(--acc);border-color:var(--acc)}.prio-C{color:var(--ink3)}
+.statut{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;padding:3px 0;color:var(--ct);white-space:nowrap}
+.statut::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}
+.s-a_envoyer{--c:var(--acc);--ct:var(--acc)}.s-envoye{--c:#b8893a;--ct:light-dark(#7a5a1f,#d9b672)}.s-repondu{--c:#4f6d7a;--ct:light-dark(#3a5360,#a9c2cc)}.s-appel{--c:#3f6b52;--ct:light-dark(#2f5340,#9cc7ad)}.s-recommande{--c:#1c1a1d;--ct:var(--ink)}.s-sans_suite,.s-archive{--c:#b5ada7;--ct:var(--ink3)}
+@media(max-width:760px){.ligne{grid-template-columns:30px minmax(0,1fr) auto}.ligne .op,.ligne .jr{display:none}}
+.vide{border:1px solid var(--trait);background:var(--surf);padding:28px;text-align:center;color:var(--ink2)}
+</style>
+<section id="v-cibles" hidden>
+  <div class="tete"><div><h1>Cibles de la veille</h1><p>Dirigeants et investisseurs repérés dans les opérations de la semaine, avec un premier message prêt à relire.</p></div></div>
+  <div class="filtres" id="f-statut"></div>
+  <div class="filtres" id="f-type"><input id="recherche" type="search" placeholder="Rechercher un nom, une société, une banque" aria-label="Rechercher"></div>
+  <div class="liste" id="liste-cibles"></div>
+</section>
+
+<!-- FICHE -->
+<style>
+.voile{position:fixed;inset:0;background:rgba(20,16,16,.35);z-index:30;display:flex;justify-content:flex-end}
+.fiche{background:var(--bg);width:min(760px,100%);height:100%;overflow-y:auto;padding:24px clamp(16px,3vw,32px) 60px;box-shadow:-12px 0 40px rgba(0,0,0,.2)}
+.fiche-tete{display:flex;justify-content:space-between;gap:12px;align-items:start;margin-bottom:14px}
+.fiche-tete p{margin:4px 0 0;color:var(--ink2)}
+.blocs{display:grid;gap:12px}
+.bloc{background:var(--surf);border:1px solid var(--trait);padding:18px}
+.bloc h3{margin-top:0}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:13px;padding:4px 10px;background:var(--pierre);color:var(--ink2);text-decoration:none}
+.tag.banque{background:var(--acc-pale);color:var(--acc);font-weight:500}
+ul.pc{margin:0;padding-left:18px}ul.pc li{margin:3px 0}
+.compteur{font-size:13px;color:var(--ink3);text-align:right}.compteur.trop{color:#cf3a3a;font-weight:600}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.contact-l{display:grid;gap:6px;font-size:15px}
+.contact-l code{font-size:14px;background:var(--pierre);padding:2px 8px;border-radius:6px;overflow-wrap:anywhere}
+.etapes{display:flex;flex-wrap:wrap;gap:6px}
+.etapes button[aria-pressed=true]{outline:2px solid var(--c);outline-offset:1px}
+</style>
+<div class="voile" id="voile" hidden><div class="fiche" id="fiche" role="dialog" aria-modal="true" aria-labelledby="fiche-titre"></div></div>
+
+<!-- CONTACTS / CANDIDATURES / ACCOMPAGNEMENT -->
+<style>
+.grille-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:12px}
+.grille-form .large{grid-column:1/-1}
+.tab{width:100%;border-collapse:collapse;font-size:15px}
+.tab th{text-align:left;font-weight:500;color:var(--ink3);font-size:13px;padding:8px 10px;border-bottom:1px solid var(--trait)}
+.tab td{padding:10px;border-bottom:1px solid var(--trait);vertical-align:top}
+.tab td small{display:block;color:var(--ink3);font-size:13px}
+.lien-btn{font:inherit;color:var(--bleu);background:none;border:0;padding:4px;cursor:pointer;min-height:36px}
+details.ajout{margin-bottom:16px}
+details.ajout summary{cursor:pointer;list-style:none;display:inline-flex}
+details.ajout summary::-webkit-details-marker{display:none}
+details.ajout[open] summary{margin-bottom:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--ink3)}.stack td:empty{display:none}}
+</style>
+<section id="v-contacts" hidden>
+  <div class="tete"><div><h1>Mon réseau</h1><p>Les personnes avec qui tu as échangé, d'où elles viennent et la prochaine action à faire.</p></div></div>
+  <details class="ajout carte"><summary class="btn btn-p">Ajouter un contact</summary>
+    <form id="form-contact" class="grille-form">
+      <label>Nom<input id="ct-nom" required></label>
+      <label>Structure<input id="ct-structure"></label>
+      <label>Poste<input id="ct-poste"></label>
+      <label>Source<select id="ct-source"><option>Florian</option><option>Veille</option><option>Alumni Audencia</option><option>Audencia Finance</option><option>Ancien stage</option><option>Événement</option><option>Autre</option></select></label>
+      <label>LinkedIn<input id="ct-linkedin" type="url" placeholder="https://www.linkedin.com/in/..."></label>
+      <label>E-mail pro<input id="ct-email" type="email"></label>
+      <label>Dernier échange<input id="ct-dernier" type="date"></label>
+      <label>Prochaine action<input id="ct-action" placeholder="Relancer, envoyer le CV, le remercier..."></label>
+      <label>Pour le<input id="ct-date-action" type="date"></label>
+      <label class="large">Notes<textarea id="ct-notes" rows="2"></textarea></label>
+      <div class="large"><button class="btn btn-p" type="submit">Enregistrer</button></div>
+    </form>
+  </details>
+  <div class="carte" style="padding:6px 10px"><table class="tab stack" id="tab-contacts"><thead><tr><th>Contact</th><th>Source</th><th>Dernier échange</th><th>Prochaine action</th><th></th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="v-candidatures" hidden>
+  <div class="tete"><div><h1>Candidatures</h1><p>Chaque candidature avec son segment, son avancement et la personne qui t'a recommandé.</p></div></div>
+  <details class="ajout carte"><summary class="btn btn-p">Ajouter une candidature</summary>
+    <form id="form-cand" class="grille-form">
+      <label>Structure<input id="cd-structure" required></label>
+      <label>Poste<input id="cd-poste" placeholder="Stage analyste M&A, césure"></label>
+      <label>Segment<select id="cd-segment"><option>Transaction Services</option><option>M&A mid-cap</option><option>M&A large cap</option><option>Private equity</option><option>Autre</option></select></label>
+      <label>Étape<select id="cd-etape"><option value="a_envoyer">À envoyer</option><option value="envoyee">Envoyée</option><option value="entretien">Entretien</option><option value="test">Test technique</option><option value="offre">Offre</option><option value="refus">Refus</option></select></label>
+      <label>Date d'envoi<input id="cd-date" type="date"></label>
+      <label>Recommandé par<input id="cd-reco" placeholder="Nom du contact"></label>
+      <label class="large">Notes<textarea id="cd-notes" rows="2"></textarea></label>
+      <div class="large"><button class="btn btn-p" type="submit">Enregistrer</button></div>
+    </form>
+  </details>
+  <div class="carte" style="padding:6px 10px"><table class="tab stack" id="tab-cand"><thead><tr><th>Structure</th><th>Segment</th><th>Étape</th><th>Recommandé par</th><th></th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="v-accompagnement" hidden>
+  <div class="tete"><div><h1>Accompagnement avec Florian</h1><p>Le compte rendu de chaque séance, les actions décidées et les contacts transmis.</p></div></div>
+  <details class="ajout carte"><summary class="btn btn-p">Ajouter une séance</summary>
+    <form id="form-seance" class="grille-form">
+      <label>Date<input id="se-date" type="date" required></label>
+      <label class="large">Sujets abordés<textarea id="se-sujets" rows="2"></textarea></label>
+      <label class="large">Actions à faire<textarea id="se-actions" rows="2"></textarea></label>
+      <label class="large">Contacts transmis (un par ligne, ils s'ajoutent à ton réseau)<textarea id="se-contacts" rows="2" placeholder="Prénom Nom, structure"></textarea></label>
+      <div class="large"><button class="btn btn-p" type="submit">Enregistrer</button></div>
+    </form>
+  </details>
+  <div class="liste" id="liste-seances"></div>
+</section>
+
+<section id="v-veilles" hidden>
+  <div class="tete"><div><h1>Historique des veilles</h1><p>Chaque lundi, une veille recense les opérations de la semaine en France et ajoute de nouvelles cibles.</p></div></div>
+  <div class="liste" id="liste-veilles"></div>
+</section>
+
+<div id="chargement" class="vide" style="margin-top:20px" hidden>Chargement de tes données…</div>
+</main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="globe.js"></script>
+<script>
+{
+const V={cibles:[],contacts:[],cand:[],seances:[],veilles:[]};
+let db=null,sb=null,vue='aujourdhui',fStatut='actifs',fType='tous',q='',ouverte=null;
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const auj=()=>ymd(new Date());
+const parse=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const plusJ=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
+const fdate=s=>s?parse(s).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'}):'';
+const safeUrl=u=>/^https:\/\//.test(u||'')?u:'';
+const STATUTS={a_envoyer:'À envoyer',envoye:'Envoyé',repondu:'A répondu',appel:'Appel calé',recommande:'Recommandation',sans_suite:'Sans suite',archive:'Archivé'};
+const ETAPES={a_envoyer:'À envoyer',envoyee:'Envoyée',entretien:'Entretien',test:'Test technique',offre:'Offre',refus:'Refus'};
+const ico={
+ jour:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+ cible:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>',
+ reseau:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.6.8 2.6 2.5 3 5.2"/></svg>',
+ cand:'<svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18"/></svg>',
+ accomp:'<svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg>',
+ veille:'<svg viewBox="0 0 24 24"><path d="M4 19h16M6 16V9M10 16V5M14 16v-6M18 16V7"/></svg>'};
+/* navigation */
+const NAV=[['aujourdhui',"Aujourd'hui",'Jour',ico.jour],['cibles','Cibles de la veille','Cibles',ico.cible],['contacts','Mon réseau','Réseau',ico.reseau],['candidatures','Candidatures','Candid.',ico.cand],['accompagnement','Accompagnement','Florian',ico.accomp],['veilles','Historique des veilles','Veilles',ico.veille]];
+
+function aEnvoyerAuj(){return V.cibles.filter(c=>c.statut==='a_envoyer'&&c.jour_suggere&&c.jour_suggere<=auj())}
+function relancesDues(){return V.cibles.filter(c=>c.statut==='envoye'&&c.date_relance&&c.date_relance<=auj())}
+function actionsReseau(){return V.contacts.filter(c=>c.date_action&&c.date_action<=auj())}
+
+function nav(){
+  const nbs={aujourdhui:aEnvoyerAuj().length+relancesDues().length+actionsReseau().length};
+  $('nav').innerHTML=NAV.map(([id,l,c,i])=>`<a class="nl" href="#${id}" ${vue===id?'aria-current="page"':''}>${i}<span class="nav-long">${l}</span>${nbs[id]?`<span class="nb">${nbs[id]}</span>`:''}</a>`).join('');
+  if(matchMedia('(max-width:860px)').matches) document.querySelectorAll('.nl').forEach((a,k)=>{a.querySelector('.nav-long').textContent=NAV[k][2]});
+}
+function montrer(){
+  const h=(location.hash||'').slice(1);vue=NAV.some(n=>n[0]===h)?h:'aujourdhui';
+  NAV.forEach(([id])=>$('v-'+id).hidden=id!==vue||!db);
+  nav();rendre();
+}
+
+/* ---------- Aujourd'hui ---------- */
+function rAuj(){
+  const d=new Date();window.DeskGlobe&&DeskGlobe.monter($('hero'));
+  { const n=aEnvoyerAuj().length,r=relancesDues().length; $('hero-sous').textContent=(n?n+(n>1?' messages à envoyer':' message à envoyer')+" aujourd'hui":"Aucun message prévu aujourd'hui")+(r?', '+r+(r>1?' relances':' relance')+' à faire.':'.')+' '+prochain(); }
+  $('sous-salut').textContent=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const C=V.cibles,n=s=>C.filter(c=>c.statut===s).length;
+  const envoyes=C.filter(c=>['envoye','repondu','appel','recommande','sans_suite'].includes(c.statut)).length;
+  const k=[['fort',n('a_envoyer'),'messages prêts à envoyer'],['',envoyes,'messages envoyés'],['',n('repondu')+n('appel')+n('recommande'),'réponses reçues'],['',n('appel'),'appels calés'],['',n('recommande')+V.cand.filter(c=>c.reco).length,'recommandations']];
+  $('kpis').innerHTML=k.map(([c,v,l])=>`<div class="kpi ${c}"><b>${v}</b><span>${l}</span></div>`).join('');
+  const a=aEnvoyerAuj().sort((x,y)=>(x.priorite||'C').localeCompare(y.priorite||'C'));
+  $('a-envoyer').innerHTML=a.length?`<div class="liste">${a.map(ligneCible).join('')}</div>`:`<p class="discret">Rien de prévu aujourd'hui. ${prochain()}</p>`;
+  const r=relancesDues(),ac=actionsReseau();
+  $('relances').innerHTML=(r.length||ac.length)?`<div class="liste">${r.map(ligneCible).join('')}${ac.map(c=>`<div class="ligne" style="cursor:default"><span class="prio prio-B">R</span><span>${esc(c.nom)}<small>${esc(c.structure)}</small></span><span class="op">${esc(c.action)}<small>Réseau, source ${esc(c.source)}</small></span><span class="jr">${fdate(c.date_action)}</span><span></span></div>`).join('')}</div>`:'<p class="discret">Aucune relance due. Une relance est proposée dix jours après chaque envoi.</p>';
+  // planning : 10 prochains jours ouvrés à partir du lundi de la semaine en cours
+  const proch=C.filter(c=>c.statut==='a_envoyer'&&c.jour_suggere>=auj()).map(c=>c.jour_suggere).sort()[0];const base=proch&&proch>auj()&&!aEnvoyerAuj().length?parse(proch):new Date();base.setDate(base.getDate()-((base.getDay()+6)%7));
+  const jours=[];for(let i=0;jours.length<10&&i<20;i++){const x=new Date(base);x.setDate(base.getDate()+i);if(x.getDay()%6)jours.push(ymd(x))}
+  const tot=jours.map(j=>{const l=C.filter(c=>c.jour_suggere===j&&c.statut!=='archive');return [j,l.length,l.filter(c=>c.statut!=='a_envoyer').length]});
+  const mx=Math.max(3,...tot.map(t=>t[1]));
+  $('planning').innerHTML=tot.map(([j,t,e])=>`<div class="jour"><span>${fdate(j)}</span><span class="piste" style="display:flex"><i class="ok" style="width:${e/mx*100}%"></i><i style="width:${(t-e)/mx*100}%"></i></span><b>${t||''}</b></div>`).join('');
+  const et=[['Cibles repérées',C.length],['Messages envoyés',envoyes],['Réponses',n('repondu')+n('appel')+n('recommande')],['Appels',n('appel')+n('recommande')],['Recommandations',n('recommande')]];
+  const m0=Math.max(1,et[0][1]);
+  $('entonnoir').innerHTML=et.map(([l,v])=>`<div class="et"><span>${l}</span><span class="piste"><i style="width:${v/m0*100}%"></i></span><b>${v}</b></div>`).join('');
+}
+function prochain(){const p=V.cibles.filter(c=>c.statut==='a_envoyer'&&c.jour_suggere>auj()).sort((a,b)=>a.jour_suggere.localeCompare(b.jour_suggere))[0];return p?`Prochain envoi prévu le ${fdate(p.jour_suggere)}`:''}
+
+/* ---------- Cibles ---------- */
+function ligneCible(c){return `<button class="ligne" data-ouvrir="${esc(c.id)}"><span class="prio prio-${esc(c.priorite||'C')}">${esc(c.priorite||'C')}</span><span>${esc(c.nom)}<small>${esc(c.poste)}, ${esc(c.societe)}</small></span><span class="op">${esc(c.operation)}<small>${esc((c.conseils||[]).join(', '))}</small></span><span class="jr">${c.statut==='envoye'&&c.date_relance?'Relance '+fdate(c.date_relance):fdate(c.jour_suggere)}</span><span><span class="statut s-${esc(c.statut)}">${esc(STATUTS[c.statut]||c.statut)}</span></span></button>`}
+function filtrees(){
+  return V.cibles.filter(c=>(fStatut==='tous'||(fStatut==='actifs'?!['archive','sans_suite'].includes(c.statut):c.statut===fStatut))&&(fType==='tous'||c.type_cible===fType)&&(!q||[c.nom,c.societe,c.operation,c.ville,(c.conseils||[]).join(' '),c.fonds].join(' ').toLowerCase().includes(q)))
+   .sort((a,b)=>(a.jour_suggere||'').localeCompare(b.jour_suggere||'')||(a.priorite||'C').localeCompare(b.priorite||'C'));
+}
+function rCibles(){
+  const fs=[['actifs','En cours'],...Object.entries(STATUTS),['tous','Toutes']];
+  $('f-statut').innerHTML=fs.map(([k,l])=>`<button class="puce" data-fs="${k}" aria-pressed="${fStatut===k}">${l} ${k==='tous'||k==='actifs'?'':V.cibles.filter(c=>c.statut===k).length}</button>`).join('');
+  const ft=[['tous','Tous profils'],['dirigeant','Dirigeants'],['fonds','Investisseurs']];
+  document.querySelectorAll('#f-type .puce').forEach(e=>e.remove());
+  $('recherche').insertAdjacentHTML('beforebegin',ft.map(([k,l])=>`<button class="puce" data-ft="${k}" aria-pressed="${fType===k}">${l}</button>`).join(''));
+  const l=filtrees();
+  $('liste-cibles').innerHTML=l.length?l.map(ligneCible).join(''):(V.cibles.length?'<div class="vide">Aucune cible pour ce filtre.</div>':'<div class="vide">La première veille n\'a pas encore ajouté de cibles. Elles apparaîtront ici le lundi matin.</div>');
+}
+
+function fiche(id){
+  const c=V.cibles.find(x=>x.id===id);if(!c)return;ouverte=id;
+  const li=safeUrl(c.linkedin)||'https://www.linkedin.com/search/results/people/?keywords='+encodeURIComponent(c.nom+' '+c.societe);
+  const src=safeUrl(c.source);
+  $('fiche').innerHTML=`
+  <div class="fiche-tete"><div><h2 id="fiche-titre" style="font-size:24px;margin:0">${esc(c.nom)}</h2><p>${esc(c.poste)}, ${esc(c.societe)} · ${esc(c.ville)}</p></div><button class="btn btn-s" data-fermer>Fermer</button></div>
+  <div class="blocs">
+   <div class="bloc"><h3>Où en es-tu</h3>
+    <div class="etapes">${Object.entries(STATUTS).map(([k,l])=>`<button class="puce s-${k}" style="--c:var(--bleu)" data-statut="${k}" aria-pressed="${c.statut===k}">${l}</button>`).join('')}</div>
+    <div class="grille-form" style="margin:12px 0 0"><label>Envoi prévu le<input type="date" id="fi-jour" value="${esc(c.jour_suggere)}"></label><label>Relance le<input type="date" id="fi-relance" value="${esc(c.date_relance)}"></label><label>Canal<select id="fi-canal"><option value="linkedin" ${c.canal!=='email'?'selected':''}>LinkedIn</option><option value="email" ${c.canal==='email'?'selected':''}>E-mail</option></select></label></div>
+   </div>
+   <div class="bloc"><h3>L'opération</h3><p><b>${esc(c.operation)}</b></p><p>${esc(c.resume)}</p>
+    <div class="tags">${(c.conseils||[]).map(b=>`<span class="tag banque">${esc(b)}</span>`).join('')}${c.fonds?`<span class="tag">${esc(c.fonds)}</span>`:''}</div>
+    ${src?`<p class="discret" style="margin:10px 0 0"><a href="${esc(src)}" target="_blank" rel="noopener">Source de l'opération</a></p>`:''}</div>
+   <div class="bloc"><h3>Son parcours</h3><p>${esc(c.parcours)}</p>
+    <h3>Vos points communs</h3><ul class="pc">${(c.points_communs||[]).map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
+    <h3>Angle d'accroche</h3><p>${esc(c.accroche)}</p></div>
+   <div class="bloc"><h3>Le contacter</h3><div class="contact-l">
+     <span>LinkedIn : <a href="${esc(li)}" target="_blank" rel="noopener">${safeUrl(c.linkedin)?'ouvrir son profil':'le chercher sur LinkedIn'}</a></span>
+     ${c.email?`<span>E-mail pro : <code>${esc(c.email)}</code> <span class="discret">(${esc(c.email_statut)})</span></span>`:'<span class="discret">Pas d\'e-mail professionnel trouvé.</span>'}
+   </div></div>
+   <div class="bloc"><h3>Note d'invitation LinkedIn</h3>
+    <textarea id="fi-note" rows="4">${esc(c.note)}</textarea><div class="compteur" id="fi-cpt"></div>
+    <div class="actions"><button class="btn btn-s" data-copier="fi-note">Copier la note</button></div></div>
+   <div class="bloc"><h3>Message complet (après acceptation, ou par e-mail)</h3>
+    <textarea id="fi-msg" rows="14">${esc(c.message)}</textarea>
+    <div class="actions" style="margin-top:8px"><button class="btn btn-s" data-copier="fi-msg">Copier le message</button>${c.email?`<button class="btn btn-s" data-copier-mail>Copier l'adresse e-mail</button>`:''}</div></div>
+   <div class="bloc"><h3>Tes notes</h3><textarea id="fi-notes" rows="3" placeholder="Ce qu'il a répondu, ce qu'il t'a conseillé, qui il t'a présenté">${esc(c.notes)}</textarea></div>
+   <div class="actions"><button class="btn btn-p" data-statut="envoye">J'ai envoyé le message</button><button class="btn" data-vers-contact>Ajouter à mon réseau</button></div>
+  </div>`;
+  $('voile').hidden=false;cpt();$('fiche').scrollTop=0;
+}
+function cpt(){const t=$('fi-note');if(!t)return;const n=t.value.length;$('fi-cpt').textContent=n+' / 300 caractères';$('fi-cpt').classList.toggle('trop',n>300)}
+const nul=o=>{for(const k in o)if(o[k]==='')o[k]=null;return o};
+async function ecrire(promesse,table){const {error}=await promesse;if(error){erreur(error);return false}await charger(table);return true}
+async function maj(id,data){await ecrire(sb.from('cibles').update(nul(data)).eq('id',id),'cibles')}
+
+/* ---------- Réseau, candidatures, séances, veilles ---------- */
+function rContacts(){
+  const l=[...V.contacts].sort((a,b)=>(a.date_action||'9').localeCompare(b.date_action||'9'));
+  $('tab-contacts').tBodies[0].innerHTML=l.length?l.map(c=>`<tr><td><b>${esc(c.nom)}</b><small>${esc([c.poste,c.structure].filter(Boolean).join(', '))}</small>${safeUrl(c.linkedin)?`<small><a href="${esc(c.linkedin)}" target="_blank" rel="noopener">LinkedIn</a></small>`:''}${c.email?`<small>${esc(c.email)}</small>`:''}</td><td>${esc(c.source)}</td><td>${fdate(c.dernier)}</td><td>${esc(c.action)}<small>${fdate(c.date_action)}</small>${c.notes?`<small>${esc(c.notes)}</small>`:''}</td><td><button class="lien-btn" data-suppr="contacts/${esc(c.id)}">Retirer</button></td></tr>`).join(''):'<tr><td colspan="5" class="discret">Ton réseau est vide pour l\'instant. Ajoute tes contacts, et ceux que Florian te transmet.</td></tr>';
+}
+function rCand(){
+  const l=[...V.cand].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  $('tab-cand').tBodies[0].innerHTML=l.length?l.map(c=>`<tr><td><b>${esc(c.structure)}</b><small>${esc(c.poste)}</small><small>${fdate(c.date)}</small></td><td>${esc(c.segment)}</td><td><select data-etape="${esc(c.id)}" aria-label="Étape">${Object.entries(ETAPES).map(([k,v])=>`<option value="${k}" ${c.etape===k?'selected':''}>${v}</option>`).join('')}</select></td><td>${esc(c.reco)||'<span class="discret">Aucune</span>'}${c.notes?`<small>${esc(c.notes)}</small>`:''}</td><td><button class="lien-btn" data-suppr="candidatures/${esc(c.id)}">Retirer</button></td></tr>`).join(''):'<tr><td colspan="5" class="discret">Aucune candidature enregistrée.</td></tr>';
+}
+function rSeances(){
+  const l=[...V.seances].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  $('liste-seances').innerHTML=l.length?l.map(s=>`<div class="carte"><h2>${fdate(s.date)}</h2>${s.sujets?`<h3>Sujets</h3><p>${esc(s.sujets)}</p>`:''}${s.actions?`<h3>Actions</h3><p>${esc(s.actions)}</p>`:''}${s.contacts?`<h3>Contacts transmis</h3><p>${esc(s.contacts)}</p>`:''}<button class="lien-btn" data-suppr="seances/${esc(s.id)}">Retirer</button></div>`).join(''):'<div class="vide">Aucune séance enregistrée. Note ici ce que tu vois avec Florian, et les contacts qu\'il te donne iront directement dans ton réseau.</div>';
+}
+function rVeilles(){
+  const l=[...V.veilles].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  $('liste-veilles').innerHTML=l.length?l.map(v=>`<div class="carte"><h2>Veille du ${fdate(v.date)}</h2><p>${esc(v.resume)}</p><p class="discret">${Number(v.nb_cibles)||0} cibles ajoutées · ${Number(v.nb_operations)||0} opérations lues</p>${(v.sources||[]).filter(safeUrl).map(s=>`<a class="tag" href="${esc(s)}" target="_blank" rel="noopener" style="margin-right:6px">${esc(new URL(s).hostname)}</a>`).join('')}</div>`).join(''):'<div class="vide">Aucune veille enregistrée.</div>';
+}
+function rendre(){if(!db)return;({aujourdhui:rAuj,cibles:rCibles,contacts:rContacts,candidatures:rCand,accompagnement:rSeances,veilles:rVeilles})[vue]();if(ouverte&&!$('voile').hidden){const f=document.activeElement;if(!f||!$('fiche').contains(f)||f.tagName==='BUTTON')fiche(ouverte)}}
+
+function erreur(e){const b=$('chargement');b.hidden=false;b.textContent="Enregistrement impossible pour l'instant. Réessaie dans un moment.";console.log(e)}
+const nid=p=>p+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+/* ---------- événements ---------- */
+addEventListener('hashchange',montrer);
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('button,a');if(!t)return;
+  if(t.dataset.ouvrir){fiche(t.dataset.ouvrir);return}
+  if('fermer' in t.dataset){$('voile').hidden=true;ouverte=null;rendre();return}
+  if(t.dataset.fs){fStatut=t.dataset.fs;rCibles();return}
+  if(t.dataset.ft){fType=t.dataset.ft;rCibles();return}
+  if(t.dataset.copier){try{await navigator.clipboard.writeText($(t.dataset.copier).value);t.textContent='Copié'}catch{$(t.dataset.copier).select()}return}
+  if('copierMail' in t.dataset){const c=V.cibles.find(x=>x.id===ouverte);try{await navigator.clipboard.writeText(c.email);t.textContent='Adresse copiée'}catch{}return}
+  if(t.dataset.statut&&ouverte){const s=t.dataset.statut,d={statut:s};if(s==='envoye'){d.date_envoi=auj();d.date_relance=plusJ(auj(),10)}await maj(ouverte,d);return}
+  if('versContact' in t.dataset&&ouverte){const c=V.cibles.find(x=>x.id===ouverte);if(await ecrire(sb.from('contacts').upsert(nul({id:c.id,nom:c.nom,structure:c.societe,poste:c.poste,source:'Veille',linkedin:c.linkedin||'',email:c.email||'',dernier:c.date_envoi||'',action:'',date_action:'',notes:c.notes||''})),'contacts'))t.textContent='Ajouté au réseau';return}
+  if(t.dataset.suppr){const [tab,id]=t.dataset.suppr.split('/');await ecrire(sb.from(tab).delete().eq('id',id),tab);return}
+});
+$('voile').addEventListener('click',e=>{if(e.target===$('voile')){$('voile').hidden=true;ouverte=null;rendre()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('voile').hidden){$('voile').hidden=true;ouverte=null;rendre()}});
+document.addEventListener('input',e=>{if(e.target.id==='fi-note')cpt();if(e.target.id==='recherche'){q=e.target.value.toLowerCase().trim();rCibles()}});
+document.addEventListener('change',async e=>{
+  const t=e.target;
+  const champs={'fi-note':'note','fi-msg':'message','fi-notes':'notes','fi-jour':'jour_suggere','fi-relance':'date_relance','fi-canal':'canal'};
+  if(champs[t.id]&&ouverte){await maj(ouverte,{[champs[t.id]]:t.value});return}
+  if(t.dataset.etape){await ecrire(sb.from('candidatures').update({etape:t.value}).eq('id',t.dataset.etape),'candidatures')}
+});
+const val=i=>$(i).value.trim();
+$('form-contact').addEventListener('submit',async e=>{e.preventDefault();if(await ecrire(sb.from('contacts').insert(nul({id:nid('ct'),nom:val('ct-nom'),structure:val('ct-structure'),poste:val('ct-poste'),source:val('ct-source'),linkedin:val('ct-linkedin'),email:val('ct-email'),dernier:val('ct-dernier'),action:val('ct-action'),date_action:val('ct-date-action'),notes:val('ct-notes')})),'contacts'))e.target.reset()});
+$('form-cand').addEventListener('submit',async e=>{e.preventDefault();if(await ecrire(sb.from('candidatures').insert(nul({id:nid('cd'),structure:val('cd-structure'),poste:val('cd-poste'),segment:val('cd-segment'),etape:val('cd-etape'),date:val('cd-date'),reco:val('cd-reco'),notes:val('cd-notes')})),'candidatures'))e.target.reset()});
+$('form-seance').addEventListener('submit',async e=>{e.preventDefault();try{
+  const contacts=val('se-contacts');if(!await ecrire(sb.from('seances').insert(nul({id:nid('se'),date:val('se-date'),sujets:val('se-sujets'),actions:val('se-actions'),contacts})),'seances'))return;
+  const lignes=contacts.split('\n').map(x=>x.trim()).filter(Boolean).map(l=>{const [nom,...r]=l.split(',');return nul({id:nid('ct'),nom:nom.trim(),structure:r.join(',').trim(),source:'Florian',action:'Prendre contact',date_action:auj(),notes:'Transmis par Florian le '+val('se-date')})});
+  if(lignes.length)await ecrire(sb.from('contacts').insert(lignes),'contacts');
+  e.target.reset()}catch(er){erreur(er)}});
+addEventListener('claude:export',e=>e.detail.setRows('#liste-cibles',filtrees().map(c=>({Nom:c.nom,Poste:c.poste,Société:c.societe,Opération:c.operation,Conseils:(c.conseils||[]).join(', '),Statut:STATUTS[c.statut]||c.statut,'Envoi prévu':c.jour_suggere,'E-mail':c.email||'',LinkedIn:c.linkedin||''}))));
+
+/* ---------- données (Supabase) ---------- */
+const TABLES={cibles:'cibles',contacts:'contacts',candidatures:'cand',seances:'seances',veilles:'veilles'};
+async function charger(seule){
+  const l=seule?[seule]:Object.keys(TABLES);
+  await Promise.all(l.map(async t=>{const {data,error}=await sb.from(t).select('*');if(error){erreur(error);return}V[TABLES[t]]=data||[]}));
+  nav();rendre();
+}
+function ecranAuth(msg){$('ecran-auth').hidden=false;$('app').hidden=true;if(msg){$('au-msg').textContent=msg;$('au-msg').hidden=false}window.DeskGlobe&&DeskGlobe.monter($('auth-visuel'))}
+async function entrer(session){
+  const {data:own}=await sb.from('desk_owner').select('user_id').eq('user_id',session.user.id);
+  if(!own||!own.length){await sb.auth.signOut();ecranAuth("Ce compte n'a pas accès à ce desk.");return}
+  db=true;$('ecran-auth').hidden=true;$('app').hidden=false;$('qui').textContent=session.user.email;
+  $('chargement').hidden=true;montrer();await charger();
+}
+$('form-auth').addEventListener('submit',async e=>{e.preventDefault();$('au-msg').hidden=true;
+  const {data,error}=await sb.auth.signInWithPassword({email:val('au-email'),password:$('au-mdp').value});
+  if(error){ecranAuth('Adresse ou mot de passe incorrect.');return}entrer(data.session)});
+$('au-creer').addEventListener('click',async()=>{$('au-msg').hidden=true;
+  if(!$('form-auth').reportValidity())return;
+  const {data,error}=await sb.auth.signUp({email:val('au-email'),password:$('au-mdp').value,options:{emailRedirectTo:location.href.split('#')[0]}});
+  if(error){ecranAuth('Création impossible : '+error.message);return}
+  if(data.session)entrer(data.session);else ecranAuth('Compte créé. Confirme ton adresse avec le lien reçu par e-mail, puis connecte-toi ici.')});
+$('deconnexion').addEventListener('click',async()=>{await sb.auth.signOut();db=null;ecranAuth()});
+addEventListener('focus',()=>{if(db)charger()});
+{
+  const c=window.DESK_CONFIG;
+  if(!window.supabase||!c){$('chargement').textContent="Impossible de charger la connexion à la base.";}
+  else{
+    sb=supabase.createClient(c.url,c.cle);
+    sb.auth.getSession().then(({data})=>data.session?entrer(data.session):ecranAuth());
+  }
+}
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

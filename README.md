@@ -1,1 +1,9 @@
-# desk-stage
+# Le Desk Stage
+
+Espace de recherche de stage en M&A : veille hebdomadaire des opérations (dirigeants et fonds, messages d'approche à relire), réseau, candidatures, séances d'accompagnement.
+
+- Interface : `index.html` (page statique, publiée avec GitHub Pages), globe adapté du Desk de l'AF (`globe.js`).
+- Données : projet Supabase `desk-stage` (`eryogdvolghtgdjcnapd`, organisation de l'AF). `config.js` contient l'adresse et la clé publique.
+- Accès : le premier compte créé devient propriétaire (table `desk_owner`). Les règles d'accès empêchent tout autre compte de lire ou d'écrire.
+- Veille : tâche planifiée « Veille deals M&A – Desk Stage », chaque lundi à 7 h 13, qui ajoute les nouvelles cibles dans la table `cibles`. Aucun message n'est envoyé automatiquement.
+- Schéma : `supabase/schema.sql`.
