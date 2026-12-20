@@ -176,6 +176,7 @@ ul.pc{margin:0;padding-left:18px}ul.pc li{margin:3px 0}
 .tab td small{display:block;color:var(--ink3);font-size:13px}
 .lien-btn{font:inherit;color:var(--bleu);background:none;border:0;padding:4px;cursor:pointer;min-height:36px}
 details.ajout{margin-bottom:16px}
+.import{display:grid;gap:14px;margin-bottom:16px}.import-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.import-actions label{min-width:200px}
 details.ajout summary{cursor:pointer;list-style:none;display:inline-flex}
 details.ajout summary::-webkit-details-marker{display:none}
 details.ajout[open] summary{margin-bottom:14px}
@@ -188,7 +189,7 @@ details.ajout[open] summary{margin-bottom:14px}
       <label>Nom<input id="ct-nom" required></label>
       <label>Structure<input id="ct-structure"></label>
       <label>Poste<input id="ct-poste"></label>
-      <label>Source<select id="ct-source"><option>Florian</option><option>Veille</option><option>Alumni Audencia</option><option>Audencia Finance</option><option>Ancien stage</option><option>Événement</option><option>Autre</option></select></label>
+      <label>Source<select id="ct-source"><option>Florian</option><option>Formateur M&amp;A</option><option>Relations LinkedIn</option><option>Veille</option><option>Alumni Audencia</option><option>Audencia Finance</option><option>Ancien stage</option><option>Événement</option><option>Autre</option></select></label>
       <label>LinkedIn<input id="ct-linkedin" type="url" placeholder="https://www.linkedin.com/in/..."></label>
       <label>E-mail pro<input id="ct-email" type="email"></label>
       <label>Dernier échange<input id="ct-dernier" type="date"></label>
@@ -198,6 +199,10 @@ details.ajout[open] summary{margin-bottom:14px}
       <div class="large"><button class="btn btn-p" type="submit">Enregistrer</button></div>
     </form>
   </details>
+  <div class="carte import"><div><h2 style="margin:0">Importer un fichier de contacts</h2><p class="discret" style="margin:4px 0 0">Excel ou CSV, une ligne par contact. Les colonnes nom, société, poste, e-mail et LinkedIn sont reconnues toutes seules. Les numéros de téléphone ne sont pas importés, et les doublons sont ignorés. Pour ajouter tes relations LinkedIn, importe le fichier Connections.csv de ton export LinkedIn.</p></div>
+    <div class="import-actions"><label>Source<select id="imp-source"><option>Formateur M&amp;A</option><option>Florian</option><option>Alumni Audencia</option><option>Audencia Finance</option><option>Autre</option></select></label>
+    <label class="btn btn-p" for="imp-fichier" style="align-self:end">Choisir le fichier</label><input id="imp-fichier" type="file" accept=".xlsx,.xls,.csv" hidden></div>
+    <p class="discret" id="imp-msg" role="status" style="margin:0" hidden></p></div>
   <div class="carte" style="padding:6px 10px"><table class="tab stack" id="tab-contacts"><thead><tr><th>Contact</th><th>Source</th><th>Dernier échange</th><th>Prochaine action</th><th></th></tr></thead><tbody></tbody></table></div>
 </section>
 
@@ -244,6 +249,7 @@ details.ajout[open] summary{margin-bottom:14px}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script src="globe.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 {
 const V={cibles:[],contacts:[],cand:[],seances:[],veilles:[]};
@@ -415,6 +421,31 @@ $('form-seance').addEventListener('submit',async e=>{e.preventDefault();try{
   const lignes=contacts.split('\n').map(x=>x.trim()).filter(Boolean).map(l=>{const [nom,...r]=l.split(',');return nul({id:nid('ct'),nom:nom.trim(),structure:r.join(',').trim(),source:'Florian',action:'Prendre contact',date_action:auj(),notes:'Transmis par Florian le '+val('se-date')})});
   if(lignes.length)await ecrire(sb.from('contacts').insert(lignes),'contacts');
   e.target.reset()}catch(er){erreur(er)}});
+/* import Excel / CSV de contacts */
+const norm=t=>String(t??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]/g,'');
+const COLS={prenom:['prenom','firstname'],nomfam:['nomdefamille','lastname','surname'],date:['connectedon','dateconnexion'],nom:['nom','name','nomcomplet','fullname','contact'],structure:['societe','entreprise','structure','banque','cabinet','company','employeur','firme','fonds'],poste:['poste','fonction','titre','title','role','jobtitle','position'],email:['email','mail','courriel','adressemail','emailpro','emailaddress'],linkedin:['linkedin','profillinkedin','urllinkedin','url','profileurl'],notes:['notes','note','commentaire','commentaires','remarque']};
+$('imp-fichier').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;const m=$('imp-msg');m.hidden=false;m.textContent='Lecture du fichier…';
+  try{
+    if(!window.XLSX)throw new Error('lecteur Excel indisponible');
+    const wb=XLSX.read(await f.arrayBuffer());const brut=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''});
+    const connus=new Set(Object.values(COLS).flat());const hi=Math.max(0,brut.findIndex(r=>r.filter(c=>connus.has(norm(c))).length>=2));
+    const tete=brut[hi]||[];const lignes=brut.slice(hi+1).map(r=>Object.fromEntries(tete.map((h,k)=>[h,r[k]])));
+    const linkedinExport=tete.some(h=>norm(h)==='connectedon');
+    const pris=x=>{const o={};for(const [k,v] of Object.entries(x)){const n=norm(k);for(const [c,al] of Object.entries(COLS))if(!(c in o)&&al.includes(n))o[c]=String(v).trim()}return o};
+    const deja=new Set(V.contacts.flatMap(c=>[c.email&&c.email.toLowerCase(),norm(c.nom)+'|'+norm(c.structure)]).filter(Boolean));
+    const src=$('imp-source').value,nv=[];let doubl=0;
+    for(const l of lignes){const o=pris(l);const nom=o.nom||[o.prenom,o.nomfam].filter(Boolean).join(' ');if(!nom)continue;
+      const cle=norm(nom)+'|'+norm(o.structure),em=(o.email||'').toLowerCase();
+      if(deja.has(cle)||(em&&deja.has(em))){doubl++;continue}deja.add(cle);if(em)deja.add(em);
+      nv.push(nul({id:nid('ct'),nom,structure:o.structure||'',poste:o.poste||'',source:linkedinExport?'Relations LinkedIn':src,linkedin:/^https:\/\//.test(o.linkedin||'')?o.linkedin:'',email:o.email||'',action:linkedinExport?'':'Prendre contact',date_action:'',notes:o.notes||(linkedinExport&&o.date?'Relation LinkedIn depuis le '+o.date:'')}))}
+    const relies=V.cibles.filter(c=>deja.has(norm(c.nom)+'|'+norm(c.societe))||nv.some(n=>norm(n.nom)===norm(c.nom)));
+    for(let i=0;i<nv.length;i+=200){const {error}=await sb.from('contacts').insert(nv.slice(i,i+200));if(error)throw error}
+    await charger('contacts');
+    m.textContent=`${nv.length} contact${nv.length>1?'s':''} importé${nv.length>1?'s':''}${doubl?`, ${doubl} doublon${doubl>1?'s':''} ignoré${doubl>1?'s':''}`:''}.`+(relies.length?` Déjà dans ton réseau parmi tes cibles : ${relies.map(c=>c.nom).join(', ')}.`:'')+(nv.length||doubl?'':' Aucune colonne « nom » reconnue dans la première feuille.');
+  }catch(er){m.textContent="Import impossible : vérifie que la première feuille a une ligne d'en-têtes (nom, société, e-mail…).";console.log(er)}
+  e.target.value='';
+});
 addEventListener('claude:export',e=>e.detail.setRows('#liste-cibles',filtrees().map(c=>({Nom:c.nom,Poste:c.poste,Société:c.societe,Opération:c.operation,Conseils:(c.conseils||[]).join(', '),Statut:STATUTS[c.statut]||c.statut,'Envoi prévu':c.jour_suggere,'E-mail':c.email||'',LinkedIn:c.linkedin||''}))));
 
 /* ---------- données (Supabase) ---------- */
