@@ -2,7 +2,14 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Desk Stage">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
 <title>Le Desk Stage</title>
 <meta name="description" content="Espace personnel de recherche de stage en M&A : veille hebdomadaire des opérations, fiches de dirigeants et d'investisseurs avec messages d'approche à relire, suivi des contacts, des candidatures et des séances d'accompagnement. Interface de type tableau de bord avec panneau latéral bleu marine, proche d'un CRM de prospection.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -51,7 +58,12 @@ main{padding:28px clamp(16px,3.5vw,44px) 90px;max-width:1240px;width:100%}
 .tete{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:22px}
 .tete p{margin:6px 0 0;color:var(--ink2)}
 .carte{background:var(--surf);border:1px solid var(--trait);padding:22px}
-@media(max-width:860px){.app{grid-template-columns:1fr}.lat{position:fixed;inset:auto 10px calc(8px + env(safe-area-inset-bottom)) 10px;height:auto;padding:6px;border:1px solid var(--trait);border-radius:6px;z-index:20;box-shadow:0 8px 24px rgba(30,20,20,.12)}.marque,.pied{display:none}#nav{flex-direction:row}.nl{flex:1;flex-direction:column;gap:2px;padding:6px 0;font-size:10.5px;border-radius:16px;text-align:center}.nl[aria-current=page]::before{display:none}.nl .nb{position:absolute;top:0;left:56%;min-width:17px;height:17px;font-size:10.5px;padding:0 4px}main{padding-top:20px}}
+@media(max-width:860px){main{padding:calc(18px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(104px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}h1{font-size:30px}.tete{margin-bottom:16px}.tete p{font-size:15px}.carte{padding:16px}
+.hero{min-height:0;padding:20px 18px;gap:18px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kpi{padding:12px 14px}.kpi b{font-size:30px}.kpi span{font-size:13px}
+#f-statut{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}#f-statut::-webkit-scrollbar{display:none}#f-statut .puce{flex:none}#recherche{max-width:none;margin-left:0;flex:1 0 100%;width:100%}
+#v-aujourdhui:not([hidden]){display:flex;flex-direction:column}#carte-reseau{order:-1}
+.voile{background:var(--bg)}.fiche{box-shadow:none}.blocs{gap:10px}.bloc{padding:14px}
+.app{grid-template-columns:1fr}.lat{position:fixed;inset:auto max(10px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));height:auto;padding:6px;border:1px solid var(--trait);border-radius:6px;z-index:20;box-shadow:0 8px 24px rgba(30,20,20,.12)}.marque,.pied{display:none}#nav{flex-direction:row}.nl{flex:1;flex-direction:column;gap:2px;padding:6px 0;font-size:10.5px;border-radius:16px;text-align:center}.nl[aria-current=page]::before{display:none}.nl .nb{position:absolute;top:0;left:56%;min-width:17px;height:17px;font-size:10.5px;padding:0 4px}main{padding-top:20px}}
 </style>
 <style>
 .auth{min-height:100%;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
@@ -98,6 +110,8 @@ main{padding:28px clamp(16px,3.5vw,44px) 90px;max-width:1240px;width:100%}
 .kpi b{display:block;font-size:38px;font-weight:300;line-height:1.1}
 .kpi span{font-size:14px;color:var(--ink2)}
 .kpi.fort{border-top-color:var(--acc)}.kpi.fort b{color:var(--acc)}
+.evt{display:grid;gap:4px;padding:12px 0;border-top:1px solid var(--trait)}.evt:first-child{border-top:0;padding-top:0}.evt small{color:var(--ink2);font-size:14px}.evt .actions{margin-top:6px}
+.evt-type{font-size:13px;color:var(--acc);letter-spacing:.03em}
 .duo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
 @media(max-width:980px){.duo{grid-template-columns:1fr}}
 .semaine{display:grid;gap:8px}
@@ -110,6 +124,7 @@ main{padding:28px clamp(16px,3.5vw,44px) 90px;max-width:1240px;width:100%}
 </style>
 <section id="v-aujourdhui" hidden>
   <div class="hero" id="hero"><div class="hero-txt"><p class="hero-date" id="sous-salut"></p><h1 id="salut">Ta recherche de stage, cette semaine</h1><p class="hero-sous" id="hero-sous"></p></div><div class="kpis" id="kpis"></div></div>
+  <div class="carte" id="carte-reseau" style="margin-bottom:16px" hidden><h2>À ne pas manquer dans ton réseau</h2><div class="liste" id="evts"></div></div>
   <div class="duo">
     <div class="carte"><h2>À envoyer aujourd'hui</h2><div id="a-envoyer"></div><h2 style="margin-top:22px">Relances à faire</h2><div id="relances"></div></div>
     <div style="display:grid;gap:16px;align-content:start">
@@ -134,7 +149,7 @@ main{padding:28px clamp(16px,3.5vw,44px) 90px;max-width:1240px;width:100%}
 .statut{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;padding:3px 0;color:var(--ct);white-space:nowrap}
 .statut::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}
 .s-a_envoyer{--c:var(--acc);--ct:var(--acc)}.s-envoye{--c:#b8893a;--ct:light-dark(#7a5a1f,#d9b672)}.s-repondu{--c:#4f6d7a;--ct:light-dark(#3a5360,#a9c2cc)}.s-appel{--c:#3f6b52;--ct:light-dark(#2f5340,#9cc7ad)}.s-recommande{--c:#1c1a1d;--ct:var(--ink)}.s-sans_suite,.s-archive{--c:#b5ada7;--ct:var(--ink3)}
-@media(max-width:760px){.ligne{grid-template-columns:30px minmax(0,1fr) auto}.ligne .op,.ligne .jr{display:none}}
+@media(max-width:760px){.ligne{grid-template-columns:30px minmax(0,1fr) auto;padding:12px}.ligne .op,.ligne .jr{display:none}.ligne .statut{font-size:12px}}
 .vide{border:1px solid var(--trait);background:var(--surf);padding:28px;text-align:center;color:var(--ink2)}
 </style>
 <section id="v-cibles" hidden>
@@ -148,7 +163,9 @@ main{padding:28px clamp(16px,3.5vw,44px) 90px;max-width:1240px;width:100%}
 <style>
 .voile{position:fixed;inset:0;background:rgba(20,16,16,.35);z-index:30;display:flex;justify-content:flex-end}
 .fiche{background:var(--bg);width:min(760px,100%);height:100%;overflow-y:auto;padding:24px clamp(16px,3vw,32px) 60px;box-shadow:-12px 0 40px rgba(0,0,0,.2)}
-.fiche-tete{display:flex;justify-content:space-between;gap:12px;align-items:start;margin-bottom:14px}
+.fiche-tete{display:flex;justify-content:space-between;gap:12px;align-items:start;margin:-24px calc(-1*clamp(16px,3vw,32px)) 14px;padding:calc(16px + env(safe-area-inset-top)) clamp(16px,3vw,32px) 14px;position:sticky;top:-24px;z-index:2;background:var(--bg);border-bottom:1px solid var(--trait)}
+.barre{position:sticky;bottom:0;z-index:2;margin:16px calc(-1*clamp(16px,3vw,32px)) -60px;padding:12px clamp(16px,3vw,32px) calc(12px + env(safe-area-inset-bottom));background:var(--surf);border-top:1px solid var(--trait);display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px}
+.barre .btn{justify-content:center;white-space:normal;text-align:center;line-height:1.2}
 .fiche-tete p{margin:4px 0 0;color:var(--ink2)}
 .blocs{display:grid;gap:12px}
 .bloc{background:var(--surf);border:1px solid var(--trait);padding:18px}
@@ -195,6 +212,7 @@ details.ajout[open] summary{margin-bottom:14px}
       <label>Dernier échange<input id="ct-dernier" type="date"></label>
       <label>Prochaine action<input id="ct-action" placeholder="Relancer, envoyer le CV, le remercier..."></label>
       <label>Pour le<input id="ct-date-action" type="date"></label>
+      <label>Anniversaire (jj/mm, si tu le connais)<input id="ct-anniv" inputmode="numeric" placeholder="12/03" pattern="\d{1,2}/\d{1,2}"></label>
       <label class="large">Notes<textarea id="ct-notes" rows="2"></textarea></label>
       <div class="large"><button class="btn btn-p" type="submit">Enregistrer</button></div>
     </form>
@@ -252,7 +270,7 @@ details.ajout[open] summary{margin-bottom:14px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 {
-const V={cibles:[],contacts:[],cand:[],seances:[],veilles:[]};
+const V={cibles:[],contacts:[],cand:[],seances:[],veilles:[],evts:[]};
 let db=null,sb=null,vue='aujourdhui',fStatut='actifs',fType='tous',q='',ouverte=null;
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -278,9 +296,19 @@ const NAV=[['aujourdhui',"Aujourd'hui",'Jour',ico.jour],['cibles','Cibles de la 
 function aEnvoyerAuj(){return V.cibles.filter(c=>c.statut==='a_envoyer'&&c.jour_suggere&&c.jour_suggere<=auj())}
 function relancesDues(){return V.cibles.filter(c=>c.statut==='envoye'&&c.date_relance&&c.date_relance<=auj())}
 function actionsReseau(){return V.contacts.filter(c=>c.date_action&&c.date_action<=auj())}
+function annivs(jours){const out=[];const d0=new Date();for(let i=0;i<=jours;i++){const d=new Date(d0);d.setDate(d0.getDate()+i);for(const c of V.contacts){const m=String(c.anniversaire||'').match(/^(\d{1,2})\/(\d{1,2})/);if(m&&+m[1]===d.getDate()&&+m[2]===d.getMonth()+1)out.push({c,i,date:ymd(d)})}}return out}
+function aVoir(){return annivs(0).length+V.evts.filter(e=>!e.lu).length}
+const prenom=n=>String(n||'').split(' ')[0];
+function rEvts(){
+  const a=annivs(7),e=V.evts.filter(x=>!x.lu).sort((x,y)=>(y.date||'').localeCompare(x.date||''));
+  $('carte-reseau').hidden=!(a.length||e.length);
+  const TY={deal:'Opération',nomination:'Nouveau poste',actualite:'Actualité',prise_de_parole:'Prise de parole',anniversaire:'Anniversaire'};
+  $('evts').innerHTML=a.map(({c,i,date})=>`<div class="evt"><span class="evt-type">${i?'Anniversaire '+fdate(date):"Anniversaire aujourd'hui"}</span><b>${esc(c.nom)}</b><small>${esc(c.structure)}</small><div class="actions"><button class="btn btn-s" data-copie-texte="${esc(`Bonjour ${prenom(c.nom)}, je vous souhaite un très bel anniversaire ! Bien à vous, Thomas`)}">Copier un message</button>${/^https:/.test(c.linkedin||'')?`<a class="btn btn-s" href="${esc(c.linkedin)}" target="_blank" rel="noopener">LinkedIn</a>`:''}</div></div>`).join('')+
+   e.map(x=>`<div class="evt"><span class="evt-type">${esc(TY[x.type]||'Actualité')} · ${fdate(x.date)}</span><b>${esc(x.contact_nom)} · ${esc(x.titre)}</b>${x.resume?`<small>${esc(x.resume)}</small>`:''}<div class="actions">${x.suggestion?`<button class="btn btn-s" data-copie-texte="${esc(x.suggestion)}">Copier le message de félicitations</button>`:''}${/^https:/.test(x.source||'')?`<a class="btn btn-s" href="${esc(x.source)}" target="_blank" rel="noopener">Source</a>`:''}<button class="btn btn-s" data-vu="${esc(x.id)}">Vu</button></div></div>`).join('');
+}
 
 function nav(){
-  const nbs={aujourdhui:aEnvoyerAuj().length+relancesDues().length+actionsReseau().length};
+  const nbs={aujourdhui:aEnvoyerAuj().length+relancesDues().length+actionsReseau().length+aVoir()};
   $('nav').innerHTML=NAV.map(([id,l,c,i])=>`<a class="nl" href="#${id}" ${vue===id?'aria-current="page"':''}>${i}<span class="nav-long">${l}</span>${nbs[id]?`<span class="nb">${nbs[id]}</span>`:''}</a>`).join('');
   if(matchMedia('(max-width:860px)').matches) document.querySelectorAll('.nl').forEach((a,k)=>{a.querySelector('.nav-long').textContent=NAV[k][2]});
 }
@@ -292,6 +320,7 @@ function montrer(){
 
 /* ---------- Aujourd'hui ---------- */
 function rAuj(){
+  rEvts();
   const d=new Date();window.DeskGlobe&&DeskGlobe.monter($('hero'));
   { const n=aEnvoyerAuj().length,r=relancesDues().length; $('hero-sous').textContent=(n?n+(n>1?' messages à envoyer':' message à envoyer')+" aujourd'hui":"Aucun message prévu aujourd'hui")+(r?', '+r+(r>1?' relances':' relance')+' à faire.':'.')+' '+prochain(); }
   $('sous-salut').textContent=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
@@ -359,8 +388,9 @@ function fiche(id){
     <textarea id="fi-msg" rows="14">${esc(c.message)}</textarea>
     <div class="actions" style="margin-top:8px"><button class="btn btn-s" data-copier="fi-msg">Copier le message</button>${c.email?`<button class="btn btn-s" data-copier-mail>Copier l'adresse e-mail</button>`:''}</div></div>
    <div class="bloc"><h3>Tes notes</h3><textarea id="fi-notes" rows="3" placeholder="Ce qu'il a répondu, ce qu'il t'a conseillé, qui il t'a présenté">${esc(c.notes)}</textarea></div>
-   <div class="actions"><button class="btn btn-p" data-statut="envoye">J'ai envoyé le message</button><button class="btn" data-vers-contact>Ajouter à mon réseau</button></div>
-  </div>`;
+   <div class="actions"><button class="btn" data-vers-contact>Ajouter à mon réseau</button></div>
+  </div>
+  <div class="barre"><a class="btn btn-p" href="${esc(li)}" target="_blank" rel="noopener" data-copier-ouvrir>Copier la note et ouvrir LinkedIn</a><button class="btn" data-statut="envoye" ${c.statut!=='a_envoyer'?'disabled':''}>${c.statut==='a_envoyer'?'Marquer envoyé':esc(STATUTS[c.statut]||c.statut)}</button></div>`;
   $('voile').hidden=false;cpt();$('fiche').scrollTop=0;
 }
 function cpt(){const t=$('fi-note');if(!t)return;const n=t.value.length;$('fi-cpt').textContent=n+' / 300 caractères';$('fi-cpt').classList.toggle('trop',n>300)}
@@ -371,7 +401,7 @@ async function maj(id,data){await ecrire(sb.from('cibles').update(nul(data)).eq(
 /* ---------- Réseau, candidatures, séances, veilles ---------- */
 function rContacts(){
   const l=[...V.contacts].sort((a,b)=>(a.date_action||'9').localeCompare(b.date_action||'9'));
-  $('tab-contacts').tBodies[0].innerHTML=l.length?l.map(c=>`<tr><td><b>${esc(c.nom)}</b><small>${esc([c.poste,c.structure].filter(Boolean).join(', '))}</small>${safeUrl(c.linkedin)?`<small><a href="${esc(c.linkedin)}" target="_blank" rel="noopener">LinkedIn</a></small>`:''}${c.email?`<small>${esc(c.email)}</small>`:''}</td><td>${esc(c.source)}</td><td>${fdate(c.dernier)}</td><td>${esc(c.action)}<small>${fdate(c.date_action)}</small>${c.notes?`<small>${esc(c.notes)}</small>`:''}</td><td><button class="lien-btn" data-suppr="contacts/${esc(c.id)}">Retirer</button></td></tr>`).join(''):'<tr><td colspan="5" class="discret">Ton réseau est vide pour l\'instant. Ajoute tes contacts, et ceux que Florian te transmet.</td></tr>';
+  $('tab-contacts').tBodies[0].innerHTML=l.length?l.map(c=>`<tr><td><b>${esc(c.nom)}</b><small>${esc([c.poste,c.structure].filter(Boolean).join(', '))}</small>${safeUrl(c.linkedin)?`<small><a href="${esc(c.linkedin)}" target="_blank" rel="noopener">LinkedIn</a></small>`:''}${c.email?`<small>${esc(c.email)}</small>`:''}</td><td>${esc(c.source)}${c.anniversaire?`<small>Anniversaire le ${esc(c.anniversaire)}</small>`:''}</td><td>${fdate(c.dernier)}</td><td>${esc(c.action)}<small>${fdate(c.date_action)}</small>${c.notes?`<small>${esc(c.notes)}</small>`:''}</td><td><button class="lien-btn" data-suppr="contacts/${esc(c.id)}">Retirer</button></td></tr>`).join(''):'<tr><td colspan="5" class="discret">Ton réseau est vide pour l\'instant. Ajoute tes contacts, et ceux que Florian te transmet.</td></tr>';
 }
 function rCand(){
   const l=[...V.cand].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
@@ -398,6 +428,9 @@ document.addEventListener('click',async e=>{
   if('fermer' in t.dataset){$('voile').hidden=true;ouverte=null;rendre();return}
   if(t.dataset.fs){fStatut=t.dataset.fs;rCibles();return}
   if(t.dataset.ft){fType=t.dataset.ft;rCibles();return}
+  if(t.dataset.copieTexte!==undefined){try{await navigator.clipboard.writeText(t.dataset.copieTexte);t.textContent='Copié'}catch{}return}
+  if(t.dataset.vu){await ecrire(sb.from('evenements').update({lu:true}).eq('id',t.dataset.vu),'evenements');return}
+  if('copierOuvrir' in t.dataset){const n=$('fi-note');if(n)navigator.clipboard?.writeText(n.value).catch(()=>{});return}
   if(t.dataset.copier){try{await navigator.clipboard.writeText($(t.dataset.copier).value);t.textContent='Copié'}catch{$(t.dataset.copier).select()}return}
   if('copierMail' in t.dataset){const c=V.cibles.find(x=>x.id===ouverte);try{await navigator.clipboard.writeText(c.email);t.textContent='Adresse copiée'}catch{}return}
   if(t.dataset.statut&&ouverte){const s=t.dataset.statut,d={statut:s};if(s==='envoye'){d.date_envoi=auj();d.date_relance=plusJ(auj(),10)}await maj(ouverte,d);return}
@@ -414,7 +447,7 @@ document.addEventListener('change',async e=>{
   if(t.dataset.etape){await ecrire(sb.from('candidatures').update({etape:t.value}).eq('id',t.dataset.etape),'candidatures')}
 });
 const val=i=>$(i).value.trim();
-$('form-contact').addEventListener('submit',async e=>{e.preventDefault();if(await ecrire(sb.from('contacts').insert(nul({id:nid('ct'),nom:val('ct-nom'),structure:val('ct-structure'),poste:val('ct-poste'),source:val('ct-source'),linkedin:val('ct-linkedin'),email:val('ct-email'),dernier:val('ct-dernier'),action:val('ct-action'),date_action:val('ct-date-action'),notes:val('ct-notes')})),'contacts'))e.target.reset()});
+$('form-contact').addEventListener('submit',async e=>{e.preventDefault();if(await ecrire(sb.from('contacts').insert(nul({id:nid('ct'),nom:val('ct-nom'),structure:val('ct-structure'),poste:val('ct-poste'),source:val('ct-source'),linkedin:val('ct-linkedin'),email:val('ct-email'),dernier:val('ct-dernier'),action:val('ct-action'),date_action:val('ct-date-action'),anniversaire:val('ct-anniv'),notes:val('ct-notes')})),'contacts'))e.target.reset()});
 $('form-cand').addEventListener('submit',async e=>{e.preventDefault();if(await ecrire(sb.from('candidatures').insert(nul({id:nid('cd'),structure:val('cd-structure'),poste:val('cd-poste'),segment:val('cd-segment'),etape:val('cd-etape'),date:val('cd-date'),reco:val('cd-reco'),notes:val('cd-notes')})),'candidatures'))e.target.reset()});
 $('form-seance').addEventListener('submit',async e=>{e.preventDefault();try{
   const contacts=val('se-contacts');if(!await ecrire(sb.from('seances').insert(nul({id:nid('se'),date:val('se-date'),sujets:val('se-sujets'),actions:val('se-actions'),contacts})),'seances'))return;
@@ -449,7 +482,7 @@ $('imp-fichier').addEventListener('change',async e=>{
 addEventListener('claude:export',e=>e.detail.setRows('#liste-cibles',filtrees().map(c=>({Nom:c.nom,Poste:c.poste,Société:c.societe,Opération:c.operation,Conseils:(c.conseils||[]).join(', '),Statut:STATUTS[c.statut]||c.statut,'Envoi prévu':c.jour_suggere,'E-mail':c.email||'',LinkedIn:c.linkedin||''}))));
 
 /* ---------- données (Supabase) ---------- */
-const TABLES={cibles:'cibles',contacts:'contacts',candidatures:'cand',seances:'seances',veilles:'veilles'};
+const TABLES={cibles:'cibles',contacts:'contacts',candidatures:'cand',seances:'seances',veilles:'veilles',evenements:'evts'};
 async function charger(seule){
   const l=seule?[seule]:Object.keys(TABLES);
   await Promise.all(l.map(async t=>{const {data,error}=await sb.from(t).select('*');if(error){erreur(error);return}V[TABLES[t]]=data||[]}));
