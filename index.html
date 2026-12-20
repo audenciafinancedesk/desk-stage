@@ -84,6 +84,7 @@ main{padding:28px clamp(16px,3.5vw,44px) 90px;max-width:1240px;width:100%}
     <p class="msg" id="au-msg" role="alert" hidden></p>
     <button class="btn btn-p" type="submit">Se connecter</button>
     <button class="btn" type="button" id="au-creer">Créer mon compte (première connexion)</button>
+    <button class="lien-btn" data-installer type="button" style="justify-self:start;padding:0" hidden>Installer l'application sur cet appareil</button>
     <p class="discret" style="margin:0">Le premier compte créé devient le propriétaire du desk. Les comptes créés ensuite ne voient aucune donnée.</p>
   </form></div>
 </section>
@@ -91,7 +92,7 @@ main{padding:28px clamp(16px,3.5vw,44px) 90px;max-width:1240px;width:100%}
 <aside class="lat">
   <div class="marque"><b>LE DESK</b><span>Recherche de stage · M&amp;A</span></div>
   <nav id="nav" aria-label="Navigation"></nav>
-  <div class="pied" id="pied"><span>Veille automatique chaque lundi matin</span><span id="qui"></span><button class="lien-btn" id="deconnexion" type="button" style="justify-self:start;padding:0">Se déconnecter</button></div>
+  <div class="pied" id="pied"><span>Veille automatique chaque lundi matin</span><button class="lien-btn" id="installer" data-installer type="button" style="justify-self:start;padding:0" hidden>Installer l'application</button><span id="qui"></span><button class="lien-btn" id="deconnexion" type="button" style="justify-self:start;padding:0">Se déconnecter</button></div>
 </aside>
 <main id="main">
 
@@ -123,7 +124,7 @@ main{padding:28px clamp(16px,3.5vw,44px) 90px;max-width:1240px;width:100%}
 .et{display:grid;grid-template-columns:130px minmax(0,1fr) 34px;align-items:center;gap:10px;font-size:14px}
 </style>
 <section id="v-aujourdhui" hidden>
-  <div class="hero" id="hero"><div class="hero-txt"><p class="hero-date" id="sous-salut"></p><h1 id="salut">Ta recherche de stage, cette semaine</h1><p class="hero-sous" id="hero-sous"></p></div><div class="kpis" id="kpis"></div></div>
+  <div class="hero" id="hero"><div class="hero-txt"><p class="hero-date" id="sous-salut"></p><h1 id="salut">Ta recherche de stage, cette semaine</h1><p class="hero-sous" id="hero-sous"></p><button class="lien-btn mobile-seul" data-installer type="button" style="padding:0" hidden>Installer l'application sur ce téléphone</button></div><div class="kpis" id="kpis"></div></div>
   <div class="carte" id="carte-reseau" style="margin-bottom:16px" hidden><h2>À ne pas manquer dans ton réseau</h2><div class="liste" id="evts"></div></div>
   <div class="duo">
     <div class="carte"><h2>À envoyer aujourd'hui</h2><div id="a-envoyer"></div><h2 style="margin-top:22px">Relances à faire</h2><div id="relances"></div></div>
@@ -161,6 +162,8 @@ main{padding:28px clamp(16px,3.5vw,44px) 90px;max-width:1240px;width:100%}
 
 <!-- FICHE -->
 <style>
+.mobile-seul{display:none}@media(max-width:860px){.mobile-seul{display:inline-flex}}
+.modale{align-items:center;justify-content:center;padding:16px;z-index:40}.boite{background:var(--surf);border:1px solid var(--trait);padding:24px;width:min(520px,100%);display:grid;gap:4px}
 .voile{position:fixed;inset:0;background:rgba(20,16,16,.35);z-index:30;display:flex;justify-content:flex-end}
 .fiche{background:var(--bg);width:min(760px,100%);height:100%;overflow-y:auto;padding:24px clamp(16px,3vw,32px) 60px;box-shadow:-12px 0 40px rgba(0,0,0,.2)}
 .fiche-tete{display:flex;justify-content:space-between;gap:12px;align-items:start;margin:-24px calc(-1*clamp(16px,3vw,32px)) 14px;padding:calc(16px + env(safe-area-inset-top)) clamp(16px,3vw,32px) 14px;position:sticky;top:-24px;z-index:2;background:var(--bg);border-bottom:1px solid var(--trait)}
@@ -181,6 +184,13 @@ ul.pc{margin:0;padding-left:18px}ul.pc li{margin:3px 0}
 .etapes{display:flex;flex-wrap:wrap;gap:6px}
 .etapes button[aria-pressed=true]{outline:2px solid var(--c);outline-offset:1px}
 </style>
+<div class="voile modale" id="aide-install" hidden><div class="boite" role="dialog" aria-modal="true" aria-labelledby="ai-titre">
+  <h2 id="ai-titre">Installer Le Desk Stage</h2>
+  <p>Le desk s'installe comme une application, sur Mac comme sur téléphone : une icône dans le Dock ou sur l'écran d'accueil, et une fenêtre à part, sans barre de navigateur. Les mises à jour sont automatiques.</p>
+  <p id="ai-consigne"></p>
+  <p class="discret">Autres navigateurs. Chrome ou Edge : l'icône d'installation à droite de la barre d'adresse. Safari sur Mac : menu Fichier, puis « Ajouter au Dock ». iPhone : bouton Partager, puis « Sur l'écran d'accueil ». Firefox ne sait pas installer d'application sur ordinateur.</p>
+  <div class="actions"><button class="btn btn-p" id="ai-go" type="button" hidden>Installer maintenant</button><button class="btn" type="button" data-fermer-aide>Fermer</button></div>
+</div></div>
 <div class="voile" id="voile" hidden><div class="fiche" id="fiche" role="dialog" aria-modal="true" aria-labelledby="fiche-titre"></div></div>
 
 <!-- CONTACTS / CANDIDATURES / ACCOMPAGNEMENT -->
@@ -479,6 +489,24 @@ $('imp-fichier').addEventListener('change',async e=>{
   }catch(er){m.textContent="Import impossible : vérifie que la première feuille a une ligne d'en-têtes (nom, société, e-mail…).";console.log(er)}
   e.target.value='';
 });
+/* installation comme application (comme le Desk de l'AF) */
+let invit=null;
+const estAppli=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const nav_=()=>{const u=navigator.userAgent;return /iPhone|iPad|iPod/.test(u)?'ios':/Edg\//.test(u)?'edge':/Firefox\//.test(u)?'firefox':/Chrome\//.test(u)?'chrome':/Safari\//.test(u)?'safari':'autre'};
+function consigne(){const n=nav_();
+  if(invit)return "Clique sur « Installer maintenant ».";
+  if(n==='safari')return "Dans la barre des menus de Safari, ouvre Fichier, puis « Ajouter au Dock… » (macOS Sonoma ou plus récent). Le desk s'ouvrira ensuite depuis le Dock et le Launchpad.";
+  if(n==='ios')return "Touche le bouton Partager de Safari, puis « Sur l'écran d'accueil ».";
+  if(n==='chrome'||n==='edge')return "Clique sur l'icône d'installation à droite de la barre d'adresse, ou ouvre le menu ⋮ puis « Installer Le Desk Stage ».";
+  return "Ouvre le desk dans Safari, Chrome ou Edge pour l'installer.";}
+function majInstall(){document.querySelectorAll('[data-installer]').forEach(b=>b.hidden=estAppli())}
+document.addEventListener('click',e=>{if(!e.target.closest('[data-installer]'))return;$('ai-consigne').textContent=consigne();$('ai-go').hidden=!invit;$('aide-install').hidden=false});
+$('ai-go').addEventListener('click',async()=>{if(!invit)return;invit.prompt();try{await invit.userChoice}catch{}invit=null;$('aide-install').hidden=true;majInstall()});
+document.addEventListener('click',e=>{if(e.target.closest('[data-fermer-aide]')||e.target===$('aide-install'))$('aide-install').hidden=true});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();invit=e;majInstall()});
+addEventListener('appinstalled',()=>{invit=null;majInstall()});
+majInstall();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 addEventListener('claude:export',e=>e.detail.setRows('#liste-cibles',filtrees().map(c=>({Nom:c.nom,Poste:c.poste,Société:c.societe,Opération:c.operation,Conseils:(c.conseils||[]).join(', '),Statut:STATUTS[c.statut]||c.statut,'Envoi prévu':c.jour_suggere,'E-mail':c.email||'',LinkedIn:c.linkedin||''}))));
 
 /* ---------- données (Supabase) ---------- */
