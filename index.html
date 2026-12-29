@@ -170,6 +170,8 @@ main{padding:28px clamp(16px,3.5vw,44px) 90px;max-width:1240px;width:100%}
 .ag small{display:block;color:var(--ink3);font-size:13px}
 .ag-date{line-height:1.15;color:var(--ink)}.ag-date b{display:block;font-size:24px;font-weight:400}.ag-date small{font-size:13px;color:var(--ink2);white-space:nowrap}
 .ag-ecarte{opacity:.6}
+.ag-l{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}.ag-ext{display:grid;place-items:center;width:52px;border:1px solid var(--trait);background:var(--surf);border-radius:2px;color:var(--acc)}.ag-ext:hover{border-color:var(--bleu)}.ag-ext svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7}
+@media(max-width:760px){.ag-ext{width:44px}}
 .dispo{color:var(--ink2)!important}.dispo-conflit{color:var(--acc)!important;font-weight:500}.dispo-attention{color:light-dark(#7a5a1f,#d9b672)!important;font-weight:500}
 .edt{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:4px 10px;font-size:14px;margin:0;align-items:baseline}.edt span:nth-child(3n+1){color:var(--ink2)}.edt span:nth-child(3n){color:var(--ink3);white-space:nowrap}
 .s-repere{--c:var(--acc);--ct:var(--acc)}.s-inscrit{--c:#3f6b52;--ct:light-dark(#2f5340,#9cc7ad)}.s-fait{--c:#1c1a1d;--ct:var(--ink)}.s-ecarte{--c:#b5ada7;--ct:var(--ink3)}
@@ -320,7 +322,7 @@ details.ajout[open] summary{margin-bottom:14px}
 <script>
 {
 const V={cibles:[],contacts:[],cand:[],seances:[],veilles:[],evts:[],agenda:[],edt:[]};
-let db=null,sb=null,vue='aujourdhui',fStatut='actifs',fType='tous',q='',ouverte=null,evOuvert=null,agVille='toutes',agCat='tous';
+let db=null,sb=null,vue='aujourdhui',fStatut='actifs',fType='tous',q='',ouverte=null,evOuvert=null,aOuvrir=null,agVille='toutes',agCat='tous';
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -363,10 +365,14 @@ function nav(){
   if(matchMedia('(max-width:860px)').matches) document.querySelectorAll('.nl').forEach((a,k)=>{a.querySelector('.nav-long').textContent=NAV[k][2]});
 }
 function montrer(){
-  const h=(location.hash||'').slice(1);vue=NAV.some(n=>n[0]===h)?h:'aujourdhui';
+  const [h,cible]=(location.hash||'').slice(1).split('/');if(cible)aOuvrir=decodeURIComponent(cible);vue=NAV.some(n=>n[0]===h)?h:'aujourdhui';
   NAV.forEach(([id])=>$('v-'+id).hidden=id!==vue||!db);
-  nav();rendre();
+  nav();rendre();ouvrirLien();
 }
+/* ouvre la fiche désignée par l'adresse dès que les données sont là */
+function ouvrirLien(){
+  if(!aOuvrir||!db)return;const l=vue==='agenda'?V.agenda:vue==='cibles'?V.cibles:[];if(!l.some(x=>x.id===aOuvrir))return;
+  const id=aOuvrir;aOuvrir=null;history.replaceState(null,'','#'+vue);vue==='agenda'?ficheAg(id):fiche(id);$('fiche').scrollTop=0}
 
 /* ---------- Aujourd'hui ---------- */
 function rAuj(){
@@ -530,7 +536,8 @@ function agDate(a){
   return `<span class="ag-date"><b>${d.getDate()}</b><small>${f?(f.getMonth()===d.getMonth()?'au '+f.getDate()+' '+m(f):m(d)):d.toLocaleDateString('fr-FR',{weekday:'short'})+' '+m(d)}</small></span>`}
 function agLigne(a){
   const du=agAFaire().includes(a);
-  return `<button class="ag${a.statut==='ecarte'?' ag-ecarte':''}" data-ag="${esc(a.id)}">${agDate(a)}<span class="prio prio-${esc(a.priorite)}" title="Priorité ${esc(a.priorite)}">${esc(a.priorite)}</span><span>${esc(a.nom)}<small>${esc([a.ville,AG_CAT[a.categorie]].filter(Boolean).join(' · '))}</small>${dispoHtml(a)}</span><span class="ag-prix"><small>${esc(AG_ACC[a.acces]||'')}</small></span><span><span class="statut s-${esc(a.statut)}">${du?'À faire':esc(AG_ST[a.statut]||a.statut)}</span></span></button>`}
+  const u=safeUrl(a.lien);
+  return `<div class="${u?'ag-l':''}"><button class="ag${a.statut==='ecarte'?' ag-ecarte':''}" data-ag="${esc(a.id)}">${agDate(a)}<span class="prio prio-${esc(a.priorite)}" title="Priorité ${esc(a.priorite)}">${esc(a.priorite)}</span><span>${esc(a.nom)}<small>${esc([a.ville,AG_CAT[a.categorie]].filter(Boolean).join(' · '))}</small>${dispoHtml(a)}</span><span class="ag-prix"><small>${esc(AG_ACC[a.acces]||'')}</small></span><span><span class="statut s-${esc(a.statut)}">${du?'À faire':esc(AG_ST[a.statut]||a.statut)}</span></span></button>${u?`<a class="ag-ext" href="${esc(u)}" target="_blank" rel="noopener" aria-label="Page officielle : ${esc(a.nom)}" title="Page officielle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-9 9M17 14v5H5V7h5"/></svg></a>`:''}</div>`}
 function agVilleDe(a){return ['Paris','Lyon','Nantes','Londres'].includes(a.ville)?a.ville:'autres'}
 function rAgenda(){
   const vs=[['toutes','Toutes les villes'],['Paris','Paris'],['Lyon','Lyon'],['Nantes','Nantes'],['Londres','Londres'],['autres','Autres']];
@@ -687,7 +694,7 @@ const TABLES={cibles:'cibles',contacts:'contacts',candidatures:'cand',seances:'s
 async function charger(seule){
   const l=seule?[seule]:Object.keys(TABLES);
   await Promise.all(l.map(async t=>{const {data,error}=await sb.from(t).select('*');if(error){erreur(error);return}V[TABLES[t]]=data||[]}));
-  nav();rendre();
+  nav();rendre();ouvrirLien();
 }
 function ecranAuth(msg){$('ecran-auth').hidden=false;$('app').hidden=true;if(msg){$('au-msg').textContent=msg;$('au-msg').hidden=false}window.DeskGlobe&&DeskGlobe.monter($('auth-visuel'))}
 async function entrer(session){
