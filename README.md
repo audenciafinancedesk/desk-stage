@@ -6,5 +6,5 @@ Espace de recherche de stage en M&A : veille hebdomadaire des opérations (dirig
 - Données : projet Supabase `desk-stage` (`eryogdvolghtgdjcnapd`, organisation de l'AF). `config.js` contient l'adresse et la clé publique.
 - Accès : le premier compte créé devient propriétaire (table `desk_owner`). Les règles d'accès empêchent tout autre compte de lire ou d'écrire.
 - Veille : tâche planifiée « Veille deals M&A – Desk Stage », chaque lundi à 7 h 13, qui ajoute les nouvelles cibles dans la table `cibles`. Aucun message n'est envoyé automatiquement.
-- Rendez-vous réseau : table `agenda` (événements finance, luxe, Audencia et conférences étudiantes), complétée chaque semaine par la tâche planifiée « Veille événements – Desk Stage ». La table `evenements` contient autre chose : l'actualité des contacts.
+- Rendez-vous réseau : table `agenda` (événements finance, luxe, Audencia et conférences étudiantes). La table `evenements` contient autre chose : l'actualité des contacts.
 - Schéma : `supabase/schema.sql`.
