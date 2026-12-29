@@ -19,3 +19,15 @@ alter table public.agenda enable row level security;
 create policy proprietaire on public.agenda for all to authenticated using (public.is_owner()) with check (public.is_owner());
 revoke all on public.agenda from anon;
 grant select, insert, update, delete on public.agenda to authenticated;
+
+-- Ajout du 29/12/2026 (migration emploi_du_temps_google_agenda) : copie réduite de Google Agenda.
+-- occupe = bloque ; absent = séjour qui bloque ; trajet = jour de voyage ; souple = révision déplaçable ; lieu = ville où se trouve Thomas.
+create table public.emploi_du_temps (
+  id text primary key, titre text not null, debut timestamptz not null, fin timestamptz not null,
+  journee boolean not null default false,
+  nature text not null default 'occupe' check (nature in ('occupe','absent','trajet','souple','lieu')),
+  ville text, agenda text, maj timestamptz not null default now(), check (fin >= debut));
+alter table public.emploi_du_temps enable row level security;
+create policy proprietaire on public.emploi_du_temps for all to authenticated using (public.is_owner()) with check (public.is_owner());
+revoke all on public.emploi_du_temps from anon;
+grant select, insert, update, delete on public.emploi_du_temps to authenticated;

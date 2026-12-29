@@ -130,7 +130,8 @@ main{padding:28px clamp(16px,3.5vw,44px) 90px;max-width:1240px;width:100%}
   <div class="duo">
     <div class="carte"><h2>À envoyer aujourd'hui</h2><div id="a-envoyer"></div><h2 style="margin-top:22px">Relances à faire</h2><div id="relances"></div></div>
     <div style="display:grid;gap:16px;align-content:start">
-      <div class="carte"><h2>Planning d'envoi</h2><div class="semaine" id="planning"></div><p class="discret" style="margin-top:10px">Gris : déjà envoyés. Bordeaux : encore à envoyer.</p></div>
+      <div class="carte" id="carte-edt" hidden><h2>Ton emploi du temps</h2><div id="edt-liste"></div><p class="discret" id="edt-maj" style="margin:10px 0 0"></p></div>
+      <div class="carte"><h2>Planning d'envoi</h2><div class="semaine" id="planning"></div><p class="discret" style="margin-top:10px">Gris : déjà envoyés. Bordeaux : encore à envoyer.</p><p class="msg" id="planning-alerte" hidden></p></div>
       <div class="carte"><h2>De la cible à la recommandation</h2><div class="entonnoir" id="entonnoir"></div></div>
     </div>
   </div>
@@ -169,6 +170,8 @@ main{padding:28px clamp(16px,3.5vw,44px) 90px;max-width:1240px;width:100%}
 .ag small{display:block;color:var(--ink3);font-size:13px}
 .ag-date{line-height:1.15;color:var(--ink)}.ag-date b{display:block;font-size:24px;font-weight:400}.ag-date small{font-size:13px;color:var(--ink2);white-space:nowrap}
 .ag-ecarte{opacity:.6}
+.dispo{color:var(--ink2)!important}.dispo-conflit{color:var(--acc)!important;font-weight:500}.dispo-attention{color:light-dark(#7a5a1f,#d9b672)!important;font-weight:500}
+.edt{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:4px 10px;font-size:14px;margin:0;align-items:baseline}.edt span:nth-child(3n+1){color:var(--ink2)}.edt span:nth-child(3n){color:var(--ink3);white-space:nowrap}
 .s-repere{--c:var(--acc);--ct:var(--acc)}.s-inscrit{--c:#3f6b52;--ct:light-dark(#2f5340,#9cc7ad)}.s-fait{--c:#1c1a1d;--ct:var(--ink)}.s-ecarte{--c:#b5ada7;--ct:var(--ink3)}
 .ag-infos{display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px 12px;margin:0;font-size:15px}.ag-infos dt{color:var(--ink3)}.ag-infos dd{margin:0}
 #carte-agenda .ag{grid-template-columns:64px minmax(0,1fr) 190px 104px}#carte-agenda .ag .prio{display:none}
@@ -316,7 +319,7 @@ details.ajout[open] summary{margin-bottom:14px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 {
-const V={cibles:[],contacts:[],cand:[],seances:[],veilles:[],evts:[],agenda:[]};
+const V={cibles:[],contacts:[],cand:[],seances:[],veilles:[],evts:[],agenda:[],edt:[]};
 let db=null,sb=null,vue='aujourdhui',fStatut='actifs',fType='tous',q='',ouverte=null,evOuvert=null,agVille='toutes',agCat='tous';
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -367,7 +370,7 @@ function montrer(){
 
 /* ---------- Aujourd'hui ---------- */
 function rAuj(){
-  rEvts();rAgProchains();
+  rEvts();rAgProchains();rEdt();
   const d=new Date();window.DeskGlobe&&DeskGlobe.monter($('hero'));
   { const n=aEnvoyerAuj().length,r=relancesDues().length; $('hero-sous').textContent=(n?n+(n>1?' messages à envoyer':' message à envoyer')+" aujourd'hui":"Aucun message prévu aujourd'hui")+(r?', '+r+(r>1?' relances':' relance')+' à faire.':'.')+' '+prochain(); }
   $('sous-salut').textContent=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
@@ -385,6 +388,8 @@ function rAuj(){
   const tot=jours.map(j=>{const l=C.filter(c=>c.jour_suggere===j&&c.statut!=='archive');return [j,l.length,l.filter(c=>c.statut!=='a_envoyer').length]});
   const mx=Math.max(3,...tot.map(t=>t[1]));
   $('planning').innerHTML=tot.map(([j,t,e])=>`<div class="jour"><span>${fdate(j)}</span><span class="piste" style="display:flex"><i class="ok" style="width:${e/mx*100}%"></i><i style="width:${(t-e)/mx*100}%"></i></span><b>${t||''}</b></div>`).join('');
+  {const abs=[...new Set(C.filter(c=>c.statut==='a_envoyer'&&c.jour_suggere>=auj()&&V.edt.some(e=>e.nature==='absent'&&chevauche(e,parse(c.jour_suggere),parse(plusJ(c.jour_suggere,1))))).map(c=>c.jour_suggere))].sort();
+   $('planning-alerte').hidden=!abs.length;$('planning-alerte').textContent=abs.length?'Messages prévus un jour où tu es absent : '+abs.map(fdate).join(', '):''}
   const et=[['Cibles repérées',C.length],['Messages envoyés',envoyes],['Réponses',n('repondu')+n('appel')+n('recommande')],['Appels',n('appel')+n('recommande')],['Recommandations',n('recommande')]];
   const m0=Math.max(1,et[0][1]);
   $('entonnoir').innerHTML=et.map(([l,v])=>`<div class="et"><span>${l}</span><span class="piste"><i style="width:${v/m0*100}%"></i></span><b>${v}</b></div>`).join('');
@@ -465,6 +470,50 @@ function rVeilles(){
 function rendre(){if(!db)return;({aujourdhui:rAuj,cibles:rCibles,agenda:rAgenda,contacts:rContacts,candidatures:rCand,accompagnement:rSeances,veilles:rVeilles})[vue]();if(ouverte&&!$('voile').hidden){const f=document.activeElement;if(!f||!$('fiche').contains(f)||f.tagName==='BUTTON')fiche(ouverte)}if(evOuvert&&!$('voile').hidden){const f=document.activeElement;if(!f||!$('fiche').contains(f)||f.tagName==='BUTTON')ficheAg(evOuvert)}}
 function fermer(){$('voile').hidden=true;ouverte=null;evOuvert=null;rendre()}
 
+/* ---------- Emploi du temps (copie de Google Agenda) ---------- */
+const DOMICILE='Nantes';
+const hm=d=>d.getHours()+'h'+(d.getMinutes()?pad(d.getMinutes()):'');
+const chevauche=(e,d,f)=>new Date(e.debut)<f&&new Date(e.fin)>d;
+function villeLe(d){const l=V.edt.filter(e=>e.nature==='lieu'&&new Date(e.debut)<=d&&new Date(e.fin)>d).sort((a,b)=>b.debut.localeCompare(a.debut))[0];return l?l.ville:DOMICILE}
+function heures(a){ /* heures d'un rendez-vous en heure de Paris, si elles sont connues */
+  const h=/^(\d{1,2})h(\d{2})?\b(?:\s*à\s*(\d{1,2})h(\d{2})?)?/.exec(a.horaires||'');if(!h)return null;
+  const dec=a.ville==='Londres'?1:0,deb=+h[1]+(+h[2]||0)/60+dec;return [deb,h[3]?+h[3]+(+h[4]||0)/60+dec:Math.min(24,deb+2)]}
+/* compare un rendez-vous à l'emploi du temps : {n:'libre'|'attention'|'conflit', t:texte, l:[créneaux]} */
+function agDispo(a){
+  if(!a.date_debut||!V.edt.length||agPasse(a))return null;
+  const nom=norm(a.nom),plusieurs=a.date_fin&&a.date_fin!==a.date_debut,h=plusieurs?null:heures(a);
+  const jours=[];for(let j=a.date_debut,k=0;j<=agFin(a)&&k<31;j=plusJ(j,1),k++)jours.push(j);
+  const pris=[],voir=[];let bloques=0;
+  for(const j of jours){
+    const d=parse(j),f=parse(plusJ(j,1)),deb=h?new Date(+d+h[0]*36e5):d,fin=h?new Date(+d+h[1]*36e5):f;let b=false;
+    for(const e of V.edt){
+      if(e.nature==='lieu')continue;const t=norm(e.titre);if(t&&(t.includes(nom)||nom.includes(t)))continue; /* le rendez-vous lui-même, déjà mis dans Google Agenda */
+      const jour=chevauche(e,d,f);if(!jour)continue;
+      const pile=e.journee||chevauche(e,deb,fin);
+      if(e.nature==='absent'){pris.push(e);b=true}
+      else if(e.nature==='trajet')voir.push(e);
+      else if(!h)voir.push(e);
+      else if(pile)(e.nature==='souple'?voir:pris).push(e),b=b||e.nature!=='souple';
+    }
+    if(b)bloques++;
+  }
+  const u=l=>[...new Set(l.map(e=>e.titre))],lt=l=>u(l).slice(0,2).join(', ')+(u(l).length>2?'…':'');
+  if(bloques===jours.length)return {n:'conflit',t:'Conflit : '+lt(pris),l:pris};
+  if(pris.length)return {n:'attention',t:'Pris une partie du temps : '+lt(pris),l:[...pris,...voir]};
+  if(voir.length)return {n:'attention',t:'À vérifier, même jour : '+lt(voir),l:voir};
+  const v=villeLe(new Date(+parse(a.date_debut)+(h?h[0]:12)*36e5));
+  return {n:'libre',t:'Rien dans ton agenda, '+(v===a.ville?'tu es à '+v:'trajet depuis '+v),l:[]}}
+function dispoHtml(a){const d=agDispo(a);return d?`<small class="dispo dispo-${d.n}">${esc(d.t)}</small>`:''}
+function edtMaj(){return V.edt.map(e=>e.maj).sort().at(-1)}
+function edtQuand(e){const d=new Date(e.debut),f=new Date(e.fin);return e.journee?(ymd(d)===ymd(f)?'Journée':'Jusqu\'au '+f.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})):hm(d)+' à '+hm(f)}
+function rEdt(){
+  $('carte-edt').hidden=!V.edt.length;if(!V.edt.length)return;
+  const d=parse(auj()),f=parse(plusJ(auj(),14)),l=V.edt.filter(e=>e.nature!=='lieu'&&chevauche(e,d,f)).sort((a,b)=>a.debut.localeCompare(b.debut));
+  const v=villeLe(new Date());
+  $('edt-liste').innerHTML=`<p>Tu es à ${esc(v)}.</p>`+(l.length?`<div class="edt">${l.slice(0,8).map(e=>`<span>${fdate(ymd(new Date(e.debut)))}</span><span>${esc(e.titre)}</span><span>${edtQuand(e)}</span>`).join('')}</div>`:'<p class="discret">Rien dans les 14 prochains jours.</p>');
+  const m=new Date(edtMaj()),vieux=Date.now()-m>2*864e5;
+  $('edt-maj').textContent=(vieux?'Attention, copie ancienne. ':'')+'Copie de Google Agenda du '+m.toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+' à '+hm(m)+'.'}
+
 /* ---------- Rendez-vous réseau ---------- */
 const AG_ST={repere:'Repéré',inscrit:'Inscrit',fait:'Fait',ecarte:'Écarté'};
 const AG_CAT={finance:'Finance',luxe:'Luxe et art',alumni:'Audencia',etudiants:'Conférence étudiante'};
@@ -481,15 +530,15 @@ function agDate(a){
   return `<span class="ag-date"><b>${d.getDate()}</b><small>${f?(f.getMonth()===d.getMonth()?'au '+f.getDate()+' '+m(f):m(d)):d.toLocaleDateString('fr-FR',{weekday:'short'})+' '+m(d)}</small></span>`}
 function agLigne(a){
   const du=agAFaire().includes(a);
-  return `<button class="ag${a.statut==='ecarte'?' ag-ecarte':''}" data-ag="${esc(a.id)}">${agDate(a)}<span class="prio prio-${esc(a.priorite)}" title="Priorité ${esc(a.priorite)}">${esc(a.priorite)}</span><span>${esc(a.nom)}<small>${esc([a.ville,AG_CAT[a.categorie]].filter(Boolean).join(' · '))}</small></span><span class="ag-prix"><small>${esc(AG_ACC[a.acces]||'')}</small></span><span><span class="statut s-${esc(a.statut)}">${du?'À faire':esc(AG_ST[a.statut]||a.statut)}</span></span></button>`}
+  return `<button class="ag${a.statut==='ecarte'?' ag-ecarte':''}" data-ag="${esc(a.id)}">${agDate(a)}<span class="prio prio-${esc(a.priorite)}" title="Priorité ${esc(a.priorite)}">${esc(a.priorite)}</span><span>${esc(a.nom)}<small>${esc([a.ville,AG_CAT[a.categorie]].filter(Boolean).join(' · '))}</small>${dispoHtml(a)}</span><span class="ag-prix"><small>${esc(AG_ACC[a.acces]||'')}</small></span><span><span class="statut s-${esc(a.statut)}">${du?'À faire':esc(AG_ST[a.statut]||a.statut)}</span></span></button>`}
 function agVilleDe(a){return ['Paris','Lyon','Nantes','Londres'].includes(a.ville)?a.ville:'autres'}
 function rAgenda(){
   const vs=[['toutes','Toutes les villes'],['Paris','Paris'],['Lyon','Lyon'],['Nantes','Nantes'],['Londres','Londres'],['autres','Autres']];
   $('f-ag-ville').innerHTML=vs.map(([k,l])=>`<button class="puce" data-agv="${k}" aria-pressed="${agVille===k}">${l}</button>`).join('');
-  const cs=[['tous','Tous les types'],...Object.entries(AG_CAT),['inscrit','Mes inscriptions'],['passes','Passés et écartés']];
+  const cs=[['tous','Tous les types'],...Object.entries(AG_CAT),['compat','Sans conflit'],['inscrit','Mes inscriptions'],['passes','Passés et écartés']];
   $('f-ag-cat').innerHTML=cs.map(([k,l])=>`<button class="puce" data-agc="${k}" aria-pressed="${agCat===k}">${l}</button>`).join('');
   const hors=a=>agPasse(a)||a.statut==='ecarte'||a.statut==='fait';
-  const l=V.agenda.filter(a=>(agVille==='toutes'||agVilleDe(a)===agVille)&&(agCat==='passes'?hors(a):!hors(a)&&(agCat==='tous'||(agCat==='inscrit'?a.statut==='inscrit':a.categorie===agCat)))).sort(agTri);
+  const l=V.agenda.filter(a=>(agVille==='toutes'||agVilleDe(a)===agVille)&&(agCat==='passes'?hors(a):!hors(a)&&(agCat==='tous'||(agCat==='inscrit'?a.statut==='inscrit':agCat==='compat'?agDispo(a)?.n==='libre':a.categorie===agCat)))).sort(agTri);
   const faire=agCat==='passes'?[]:l.filter(a=>agAFaire().includes(a));
   const gr=[];if(faire.length)gr.push(['À faire maintenant : s\'inscrire ou écrire',faire]);
   for(const a of l){if(faire.includes(a))continue;const t=a.date_debut?parse(a.date_debut).toLocaleDateString('fr-FR',{month:'long',year:'numeric'}):'Cercles et programmes, toute l\'année';const n=t[0].toUpperCase()+t.slice(1);const d=gr.at(-1);if(d&&d[0]===n)d[1].push(a);else gr.push([n,[a]])}
@@ -510,6 +559,7 @@ function ficheAg(id){
   const lien=safeUrl(a.lien),g=agGoogle(a);
   const quand=a.date_debut?parse(a.date_debut).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+(a.date_fin&&a.date_fin!==a.date_debut?' au '+parse(a.date_fin).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}):''):'Toute l\'année';
   const inf=[['Quand',quand],['Horaires',a.horaires],['Où',a.lieu],['Prix',a.prix],['Accès',[AG_ACC[a.acces],a.acces_detail].filter(Boolean).join('. ')],['Organisateur',a.organisateur],['Date limite',a.date_limite?fdate(a.date_limite):'']].filter(x=>x[1]);
+  const di=agDispo(a);
   const vus=V.contacts.filter(c=>c.source==='Événement'&&(c.notes||'').includes(a.nom));
   $('fiche').innerHTML=`
   <div class="fiche-tete"><div><h2 id="fiche-titre" style="font-size:24px;margin:0">${esc(a.nom)}</h2><p>${esc([a.ville,AG_CAT[a.categorie]].filter(Boolean).join(' · '))}</p></div><button class="btn btn-s" data-fermer>Fermer</button></div>
@@ -518,6 +568,7 @@ function ficheAg(id){
     <div class="etapes">${Object.entries(AG_ST).map(([k,l])=>`<button class="puce" style="--c:var(--bleu)" data-ag-statut="${k}" aria-pressed="${a.statut===k}">${l}</button>`).join('')}</div>
     <div class="grille-form" style="margin:12px 0 0"><label>M'inscrire ou écrire le<input type="date" id="ag-action" value="${esc(a.date_action)}"></label></div></div>
    <div class="bloc"><h3>En pratique</h3><dl class="ag-infos">${inf.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>${a.verifie_le?`<p class="discret" style="margin:12px 0 0">Informations vérifiées le ${parse(a.verifie_le).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}. Contrôle la page officielle avant de payer ou de te déplacer.</p>`:''}</div>
+   ${di?`<div class="bloc"><h3>Dans ton emploi du temps</h3><p class="dispo-${di.n}" style="margin:0 0 6px">${esc(di.t)}</p>${di.l.length?`<div class="edt">${[...new Set(di.l)].map(e=>`<span>${fdate(ymd(new Date(e.debut)))}</span><span>${esc(e.titre)}</span><span>${edtQuand(e)}</span>`).join('')}</div>`:''}</div>`:''}
    ${a.interet?`<div class="bloc"><h3>Pourquoi y aller</h3><p>${esc(a.interet)}</p>${a.qui?`<h3>Qui tu peux y croiser</h3><p>${esc(a.qui)}</p>`:''}</div>`:''}
    ${a.approche?`<div class="bloc"><h3>Comment t'y prendre</h3><p>${esc(a.approche)}</p></div>`:''}
    <div class="bloc"><h3>Les personnes rencontrées</h3><p class="discret">Note-les le soir même. Elles s'ajoutent à ton réseau avec un message à envoyer le lendemain.</p>
@@ -632,7 +683,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 addEventListener('claude:export',e=>e.detail.setRows('#liste-cibles',filtrees().map(c=>({Nom:c.nom,Poste:c.poste,Société:c.societe,Opération:c.operation,Conseils:(c.conseils||[]).join(', '),Statut:STATUTS[c.statut]||c.statut,'Envoi prévu':c.jour_suggere,'E-mail':c.email||'',LinkedIn:c.linkedin||''}))));
 
 /* ---------- données (Supabase) ---------- */
-const TABLES={cibles:'cibles',contacts:'contacts',candidatures:'cand',seances:'seances',veilles:'veilles',evenements:'evts',agenda:'agenda'};
+const TABLES={cibles:'cibles',contacts:'contacts',candidatures:'cand',seances:'seances',veilles:'veilles',evenements:'evts',agenda:'agenda',emploi_du_temps:'edt'};
 async function charger(seule){
   const l=seule?[seule]:Object.keys(TABLES);
   await Promise.all(l.map(async t=>{const {data,error}=await sb.from(t).select('*');if(error){erreur(error);return}V[TABLES[t]]=data||[]}));
